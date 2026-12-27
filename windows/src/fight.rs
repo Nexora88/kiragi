@@ -1,5 +1,5 @@
 //! The snowball fight's room as this app plays in it, as the Mac's SnowballRoom does: opened or joined through the net
-//! crate, with the relay and whether playing online is on as snowhush.app/relay.json says, the invite link on the
+//! crate, with the relay and whether playing online is on as the Kırağı repository relay configuration says, the invite link on the
 //! clipboard, and what the network says happened handed to the room. The snow's loop plays; the menu shows the room as
 //! it last said.
 
@@ -43,7 +43,7 @@ fn settings() -> (Option<String>, bool) {
     if let Ok(own) = std::env::var("SNOWHUSH_RELAY") {
         return (Some(own), true);
     }
-    let said = wallpaper::download("snowhush.app", "/relay.json").ok().and_then(|body| serde_json::from_slice::<serde_json::Value>(&body).ok());
+    let said = wallpaper::download("raw.githubusercontent.com", "/Nexora88/kis-ruhu/main/site/relay.json").ok().and_then(|body| serde_json::from_slice::<serde_json::Value>(&body).ok());
     let relay = said.as_ref().and_then(|said| said["relay"].as_str()).filter(|relay| relay.starts_with("https://")).map(str::to_string);
     let online = said.as_ref().and_then(|said| said["online"].as_bool()).unwrap_or(true);
     (relay, online)
