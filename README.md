@@ -68,6 +68,7 @@ python scripts/check-branding.py
 - [Katkı kuralları](CONTRIBUTING.md)
 - [Windows kurulum ve yükseltme kontrol listesi](docs/WINDOWS-UPGRADE-TEST.md)
 - [Kırağı ürün özellikleri ve yol haritası](docs/KIRAGI-PRODUCT-FEATURES.md)
+- [Kardan Adam Atölyesi — teknik tasarım](docs/KARDAN-ADAM-ATOLYESI.md)
 
 ## Tasarım ve mühendislik ilkeleri
 
