@@ -495,7 +495,15 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let profiles = Entry::Submenu {
         label: tr("profiles").to_string(),
         entries: vec![
-            Entry::choice(ID_PROFILE_ECO, tr("profile.eco"), settings.intensity == 20 && settings.opacity == 75 && settings.wind.strength == 0 && !settings.wind_random && !settings.max_performance),
+            Entry::choice(
+                ID_PROFILE_ECO,
+                tr("profile.eco"),
+                settings.intensity == 20
+                    && settings.opacity == 75
+                    && settings.wind.strength == 0
+                    && !settings.wind_random
+                    && !settings.max_performance,
+            ),
             Entry::choice(ID_PROFILE_BALANCED, tr("profile.balanced"), settings.intensity == 45),
             Entry::choice(ID_PROFILE_LIVELY, tr("profile.lively"), settings.intensity == 70),
             Entry::choice(ID_PROFILE_INTENSE, tr("profile.intense"), settings.intensity == 100),
@@ -730,7 +738,9 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_WIND_FOLD => WIND_OPEN.set(!WIND_OPEN.get()),
         ID_PROFILE_ECO | ID_PROFILE_BALANCED | ID_PROFILE_LIVELY | ID_PROFILE_INTENSE => {
             APP.with_borrow_mut(|app| {
-                if let Some(app) = app { apply_profile(app, chosen); }
+                if let Some(app) = app {
+                    apply_profile(app, chosen);
+                }
             });
         }
         ID_LOGIN => {
