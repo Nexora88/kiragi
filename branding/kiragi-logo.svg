@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" role="img" aria-labelledby="t d"><title id="t">Kırağı — Masaüstü Kış Deneyimi</title><desc id="d">Buz kristali, dağ silüeti ve mavi yörüngeden oluşan Kırağı logosu.</desc><defs><radialGradient id="b"><stop stop-color="#071d3d"/><stop offset=".72" stop-color="#020b1c"/><stop offset="1" stop-color="#010611"/></radialGradient><linearGradient id="i" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d8efff"/><stop offset="1" stop-color="#78baff"/></linearGradient><linearGradient id="a"><stop stop-color="#286ed4"/><stop offset=".55" stop-color="#73c8ff"/><stop offset="1" stop-color="#d8f3ff"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="9" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="1536" height="1024" fill="url(#b)"/><g fill="#9dcfff" opacity=".32"><circle cx="130" cy="170" r="4"/><circle cx="270" cy="280" r="5"/><circle cx="485" cy="135" r="3"/><circle cx="690" cy="210" r="4"/><circle cx="970" cy="110" r="5"/><circle cx="1210" cy="230" r="4"/><circle cx="1400" cy="420" r="5"/><circle cx="180" cy="620" r="4"/><circle cx="1320" cy="740" r="5"/><circle cx="1080" cy="870" r="3"/></g><g fill="none" stroke="url(#i)" stroke-width="24" stroke-linecap="square" filter="url(#g)"><path d="M770 105V455 M770 230 700 175 M770 230 840 175 M770 330 640 245 M770 330 900 245 M770 455 610 360 M770 455 930 360"/></g><g fill="none" stroke="url(#a)" stroke-width="12" stroke-linecap="round" filter="url(#g)"><path d="M875 105C1110 42 1255 125 1230 250S1020 465 825 535 470 600 420 510 430 340 510 280"/></g><path d="M520 585 650 510 715 530 825 435 885 485 945 450 1090 565 1190 625 1080 600 1015 555 965 580 900 515 850 575 815 535 745 600 690 560Z" fill="#071c3b" stroke="url(#i)" stroke-width="13"/><path d="M825 435 885 485 857 471 825 510 796 472Z" fill="#f4fbff"/><text x="768" y="755" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="188" font-weight="500" letter-spacing="8" fill="url(#i)">Kırağı</text><path d="M330 825H705M830 825H1205" stroke="url(#a)" stroke-width="4"/><g transform="translate(768 825)" stroke="#bce8ff" stroke-width="5" fill="none"><path d="M0-28V28M-25-14 25 14M-25 14 25-14"/></g><text x="768" y="900" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" letter-spacing="12" fill="#80bfff">M A S A Ü S T Ü   K I Ş   D E N E Y İ M İ</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" role="img" aria-labelledby="title desc">
+<title id="title">Kırağı — Masaüstü Kış Deneyimi</title>
+<desc id="desc">Lacivert gece fonunda buz mavisi geometrik kar kristali, çevresinde kıvrılan ışıklı yörünge, karlı dağ silüeti ve Kırağı yazısı.</desc>
+<defs>
+ <radialGradient id="night"><stop stop-color="#09254a"/><stop offset=".58" stop-color="#03132c"/><stop offset="1" stop-color="#010713"/></radialGradient>
+ <linearGradient id="ice" x1=".18" y1="0" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".43" stop-color="#d7f0ff"/><stop offset=".72" stop-color="#77c8ff"/><stop offset="1" stop-color="#367ce0"/></linearGradient>
+ <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2879ef"/><stop offset=".48" stop-color="#bdeaff"/><stop offset="1" stop-color="#367ce0"/></linearGradient>
+ <linearGradient id="mountain" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#f7fcff"/><stop offset=".25" stop-color="#a7d7ff"/><stop offset=".6" stop-color="#153b70"/><stop offset="1" stop-color="#04152f"/></linearGradient>
+ <linearGradient id="word" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#d6eaff"/><stop offset="1" stop-color="#5e9be9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1536" height="1024" fill="url(#night)"/>
+<g fill="#9bcaff" opacity=".55">
+ <circle cx="91" cy="115" r="3"/><circle cx="270" cy="50" r="4"/><circle cx="482" cy="145" r="3"/><circle cx="693" cy="82" r="3"/><circle cx="965" cy="56" r="4"/><circle cx="1185" cy="117" r="3"/><circle cx="1410" cy="208" r="4"/><circle cx="135" cy="475" r="3"/><circle cx="1245" cy="418" r="4"/><circle cx="1430" cy="616" r="3"/>
+</g>
+<g fill="#a9d5ff" opacity=".35" filter="url(#soft)">
+ <ellipse cx="235" cy="252" rx="8" ry="18" transform="rotate(38 235 252)"/><ellipse cx="487" cy="194" rx="6" ry="14" transform="rotate(30 487 194)"/><ellipse cx="1090" cy="235" rx="7" ry="17" transform="rotate(28 1090 235)"/><ellipse cx="1310" cy="306" rx="8" ry="19" transform="rotate(32 1310 306)"/><ellipse cx="190" cy="675" rx="7" ry="17" transform="rotate(34 190 675)"/><ellipse cx="1340" cy="754" rx="7" ry="17" transform="rotate(28 1340 754)"/>
+</g>
+<!-- Kar kristali -->
+<g fill="none" stroke="url(#ice)" stroke-width="22" stroke-linecap="square" stroke-linejoin="miter" filter="url(#glow)">
+ <path d="M768 115V476 M768 275 638 180 M768 275 898 180 M768 365 565 245 M768 365 971 245 M768 365 565 485 M768 365 971 485"/>
+ <path d="M768 115l-26 27m26-27 26 27 M638 180l-3 40m3-40 39 10 M898 180l3 40m-3-40-39 10 M565 245l8 39m-8-39 40 7 M971 245l-8 39m8-39-40 7 M565 485l8-39m-8 39 40-7 M971 485l-8-39m8 39-40-7"/>
+</g>
+<g fill="none" stroke="url(#orbit)" stroke-width="12" filter="url(#glow)">
+ <path d="M864 102C1055 54 1154 96 1092 229 1025 369 796 491 572 526 434 548 365 492 411 393 430 350 467 308 519 270"/>
+</g>
+<!-- Dağ silüeti -->
+<path d="M555 601 680 526 740 548 946 416 1004 472 1042 450 1218 585 1301 627 1180 602 1111 566 1064 594 1000 516 950 585 904 525 842 601 794 571 719 625 663 604 600 638Z" fill="url(#mountain)" stroke="url(#ice)" stroke-width="9"/>
+<path d="m946 416 58 56-32-15-22 39-24-34-34 43z" fill="#f7fcff"/>
+<path d="m680 526 60 22-37-2-38 47-31-3zM1042 450l176 135-81-42-73-68-31 16-43-47z" fill="#77baff" opacity=".55"/>
+<!-- Uzak kristaller -->
+<g fill="none" stroke="#77baff" stroke-width="4" opacity=".48">
+ <path d="M420 102v70m-30-35h60m-51-21 42 42m0-42-42 42M1168 196v62m-27-31h54m-46-19 38 38m0-38-38 38M1335 604v52m-23-26h46m-39-16 32 32m0-32-32 32"/>
+</g>
+<text x="768" y="760" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="154" font-weight="500" letter-spacing="14" fill="url(#word)">Kırağı</text>
+<path d="M330 824H710 M826 824H1206" stroke="url(#ice)" stroke-width="4"/>
+<g transform="translate(768 824)" fill="none" stroke="#bfeaff" stroke-width="4"><path d="M0-30V30M-26-15 26 15M-26 15 26-15M-9-30 0-21 9-30M-9 30 0 21 9 30"/></g>
+<text x="768" y="894" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" letter-spacing="17" fill="#82bfff">M A S A Ü S T Ü   K I Ş   D E N E Y İ M İ</text>
+</svg>
