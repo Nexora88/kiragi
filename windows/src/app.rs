@@ -899,9 +899,27 @@ fn apply_profile(app: &mut App, profile: u32) {
                 settings.wind_random = false;
                 settings.max_performance = false;
             }
-            ID_PROFILE_BALANCED => settings.intensity = 45,
-            ID_PROFILE_LIVELY => settings.intensity = 70,
-            ID_PROFILE_INTENSE => settings.intensity = 100,
+            ID_PROFILE_BALANCED => {
+                settings.intensity = 45;
+                settings.opacity = 100;
+                settings.wind = Wind::CALM;
+                settings.wind_random = false;
+                settings.max_performance = false;
+            }
+            ID_PROFILE_LIVELY => {
+                settings.intensity = 70;
+                settings.opacity = 100;
+                settings.wind = Wind::new(20, 45);
+                settings.wind_random = false;
+                settings.max_performance = false;
+            }
+            ID_PROFILE_INTENSE => {
+                settings.intensity = 100;
+                settings.opacity = 100;
+                settings.wind = Wind::new(45, 45);
+                settings.wind_random = false;
+                settings.max_performance = false;
+            }
             _ => return,
         }
         settings.save();
