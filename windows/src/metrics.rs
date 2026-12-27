@@ -78,7 +78,8 @@ impl Monitor {
         }
 
         let mut memory = MemoryCountersEx { cb: size_of::<MemoryCountersEx>() as u32, ..Default::default() };
-        if unsafe { GetProcessMemoryInfo(process, &mut memory, memory.cb) } == 0 {
+        let memory_size = memory.cb;
+        if unsafe { GetProcessMemoryInfo(process, &mut memory, memory_size) } == 0 {
             return None;
         }
 
