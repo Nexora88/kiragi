@@ -95,3 +95,16 @@
 "fight.hint" = "⌘-clic sur le fond d’écran pour lancer une boule de neige";
 "fight.hint.ctrl" = "Ctrl-clic sur le fond d’écran pour lancer une boule de neige";
 "fight.hint.snowman" = "Clic sur un bonhomme de neige pour lui lancer une boule de neige";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "IL NEIGE\nSUR TON BUREAU.";
+"profiles" = "Profils d’intensité";
+"profile.eco" = "Économe · 4 Go de RAM";
+"profile.balanced" = "Équilibré · 45%";
+"profile.lively" = "Animé · 70%";
+"profile.intense" = "Intense · 100%";
+"wind.presets" = "Préréglages du vent";
+"wind.calm" = "Calme";
+"wind.breeze" = "Brise";
+"wind.poyraz" = "Poyraz";
+"performance.report" = "Ouvrir le rapport de performances";
