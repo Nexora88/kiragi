@@ -8,14 +8,14 @@
   IgnorableNamespaces="uap uap3 desktop rescap">
 
   <Identity
-    Name="MykhailoBezruchko.Snowhush"
+    Name="Nexora88.Kiragi"
     Publisher="CN=A7446CA3-05A6-40FC-96D3-1B7B2AC92C24"
     Version="$VERSION"
     ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>Kırağı</DisplayName>
-    <PublisherDisplayName>Mykhailo Bezruchko</PublisherDisplayName>
+    <PublisherDisplayName>Kırağı</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
