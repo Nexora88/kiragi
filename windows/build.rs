@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-const ICON: &str = "assets/Snowhush.ico";
+const ICON: &str = "assets/icon-256.png";
 const RT_ICON: u16 = 3;
 const RT_GROUP_ICON: u16 = 14;
 const RT_VERSION: u16 = 16;
@@ -48,18 +48,17 @@ fn entry(res: &mut Vec<u8>, kind: u16, name: u16, language: u16, data: &[u8]) {
 }
 
 /// Each image of the .ico becomes an icon resource; a group lists them with resource ids in place of file offsets.
-fn icon(res: &mut Vec<u8>, file: &[u8]) {
-    let count = u16::from_le_bytes([file[4], file[5]]) as usize;
-    let mut group = file[..6].to_vec();
-    for i in 0..count {
-        let record = &file[6 + 16 * i..6 + 16 * (i + 1)];
-        let length = u32::from_le_bytes(record[8..12].try_into().unwrap()) as usize;
-        let offset = u32::from_le_bytes(record[12..16].try_into().unwrap()) as usize;
-        let id = i as u16 + 1;
-        entry(res, RT_ICON, id, ENGLISH, &file[offset..offset + length]);
-        group.extend(&record[..12]);
-        group.extend(id.to_le_bytes());
-    }
+fn icon(res: &mut Vec<u8>, png: &[u8]) {
+    // Windows Vista and later accept PNG-compressed RT_ICON resources. Use the
+    // Kırağı artwork already shown by the installer card, rather than the
+    // inherited Snowhush .ico that previously leaked into EXE file properties.
+    entry(res, RT_ICON, 1, ENGLISH, png);
+    let mut group = vec![0, 0, 1, 0, 1, 0];
+    group.extend([0, 0, 0, 0]); // 256 × 256
+    group.extend(1u16.to_le_bytes()); // planes
+    group.extend(32u16.to_le_bytes()); // bits per pixel
+    group.extend((png.len() as u32).to_le_bytes());
+    group.extend(1u16.to_le_bytes()); // RT_ICON resource id
     entry(res, RT_GROUP_ICON, 1, ENGLISH, &group);
 }
 
