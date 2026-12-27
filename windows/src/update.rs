@@ -12,7 +12,7 @@ use windows::core::{PCWSTR, w};
 use snowhush_core::version::{field, newer};
 
 const REPOSITORY: &str = "Nexora88/kis-ruhu";
-const INSTALLER: &str = "Snowhush-Setup.exe";
+const INSTALLER: &str = "Kiragi-Windows-x64-Kurulum.exe";
 /// Opens this fork's releases page when a newer Windows installer is available.
 pub const STORE: &str = "https://github.com/Nexora88/kis-ruhu/releases/latest";
 
