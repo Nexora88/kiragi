@@ -38,9 +38,8 @@ fn main() {
         return;
     }
     let link = arguments.iter().skip(1).find(|argument| argument.starts_with("snowhush://")).cloned();
-    let cli_args: Vec<String> = arguments.iter().skip(1)
-        .filter(|argument| !argument.starts_with("snowhush://") && argument != &"--uninstall")
-        .cloned().collect();
+    let cli_args: Vec<String> =
+        arguments.iter().skip(1).filter(|argument| !argument.starts_with("snowhush://") && argument != &"--uninstall").cloned().collect();
     unsafe {
         let _instance = CreateMutexW(None, true, w!("Local\\Snowhush"));
         if GetLastError() == ERROR_ALREADY_EXISTS {
