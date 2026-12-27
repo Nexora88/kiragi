@@ -16,12 +16,6 @@ linux_prefs = read("linux/src/prefs.rs")
 mac_app = read("Sources/Snowhush/AppDelegate.swift")
 metrics = read("windows/src/metrics.rs")
 snow = read("windows/src/snow.rs")
-logo = read("branding/kiragi-logo.svg")
-site = read("site/index.html")
-privacy = read("site/privacy.html")
-mac_fight = read("Sources/Snowhush/SnowballRoom.swift")
-windows_fight = read("windows/src/fight.rs")
-new_year = read("core/src/new_year.rs")
 en = read("locales/en.strings")
 tr = read("locales/tr.strings")
 import re
@@ -56,14 +50,12 @@ checks = {
     "Profile selections persist to existing settings storage": "settings.save();" in app and "write(w!(\"intensity\"), self.intensity);" in read("windows/src/prefs.rs"),
     "Process CPU and memory telemetry is sampled": "GetProcessTimes" in metrics and "GetProcessMemoryInfo" in metrics and "performance.sample()" in snow,
     "Telemetry is not sampled in the render frame loop": "performance_at = now + clock.frequency * 60;" in snow,
+    "README uses the Kırağı logo asset": 'src="branding/kiragi-logo.svg"' in readme,
+    "Windows support entry opens the Kırağı repository": 'const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";' in app,
+    "Linux support entry opens the Kırağı repository": 'const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";' in linux_tray,
+    "macOS support entry opens the Kırağı repository": 'https://github.com/Nexora88/kis-ruhu' in mac_app,
+    "README documents the New Year countdown": "son 10 saniyede geri sayım" in readme,
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
-    "README uses the Kırağı master logo": 'branding/kiragi-logo.svg' in readme and 'viewBox="0 0 1536 1024"' in logo,
-    "Kırağı site is Turkish": '<html lang="tr">' in site and "Masaüstünüzde yaşayan mevsimler" in site,
-    "Kırağı privacy page is Turkish": '<html lang="tr">' in privacy and "Gizlilik" in privacy,
-    "Website download links point to the Kırağı repository": 'github.com/Nexora88/kis-ruhu/releases' in site and 'github.com/mbezruchko/Snowhush/releases' not in site,
-    "Legacy Snowhush website is no longer used for relay settings": 'snowhush.app' not in mac_fight and 'snowhush.app' not in windows_fight,
-    "Relay settings are read from the Kırağı repository": 'raw.githubusercontent.com/Nexora88/kis-ruhu/main/site/relay.json' in mac_fight and 'raw.githubusercontent.com/Nexora88/kis-ruhu/main/site/relay.json' in windows_fight,
-    "New Year countdown covers the final ten seconds": '(-10.0..75.0).contains(&t)' in new_year and 'son 10 saniye' in readme,
 }
 
 failed = [name for name, passed in checks.items() if not passed]

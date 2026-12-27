@@ -13,6 +13,10 @@ Kırağı, masaüstünde çalışan mevsimsel bir atmosfer ve etkileşim uygulam
 
 Bu özellikler yeni çizgi film animasyonlarıyla taklit edilmeyecek; mevcut simülasyon ve çizim sistemleri korunarak menü, profil ve kullanım deneyimi geliştirilecektir.
 
+## Yılbaşı geri sayımı
+
+Yılbaşı geri sayımı kaynak kodunda zaten uygulanmıştır: yerel saat 31 Aralık gecesi 23:59:50 olduğunda son 10 saniyelik kutlama penceresi başlar. Gece yarısında kutlama ve havai fişekler devam eder. Windows çizim döngüsü mevcut geri sayım değerini simülasyona aktarır; bu değişiklikte fizik veya çizim motoru yeniden yazılmaz.
+
 ## Bu dalda eklenen Windows kontrolleri
 
 ### Yoğunluk profilleri

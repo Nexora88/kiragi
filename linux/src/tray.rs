@@ -42,7 +42,7 @@ const GLYPHS: [[[&[u8]; 7]; 2]; 6] = [
 /// The panel's menu can't hold a slider: Intensity and Opacity offer these, in percent.
 const INTENSITY_STOPS: [u32; 5] = [0, 25, 50, 75, 100];
 const OPACITY_STOPS: [u32; 5] = [100, 80, 60, 40, 20];
-const SPONSORS: &str = "https://github.com/sponsors/mbezruchko";
+const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";
 
 pub struct Tray {
     settings: Settings,
@@ -528,7 +528,7 @@ impl ksni::Tray for Tray {
                 ..Default::default()
             }
             .into(),
-            StandardItem { label: tr("support").into(), activate: Box::new(|_: &mut Tray| open(SPONSORS)), ..Default::default() }.into(),
+            StandardItem { label: tr("support").into(), activate: Box::new(|_: &mut Tray| open(PROJECT_PAGE)), ..Default::default() }.into(),
             StandardItem {
                 label: tr("quit").into(),
                 icon_name: "application-exit".into(),

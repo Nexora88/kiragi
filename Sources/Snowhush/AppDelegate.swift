@@ -467,7 +467,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUSta
     }
 
     @objc private func openSponsors() {
-        NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/mbezruchko")!)
+        NSWorkspace.shared.open(URL(string: "https://github.com/Nexora88/kis-ruhu")!)
     }
 
     @objc private func toggleOpenAtLogin() {
