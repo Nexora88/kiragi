@@ -16,6 +16,17 @@ $stage = Join-Path ([System.IO.Path]::GetTempPath()) "snowhush-msix-$PID"
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $Exe "$stage\Snowhush.exe"
 Copy-Item -Recurse "$PSScriptRoot\Assets" "$stage\Assets"
+# Derive all Store tile sizes from the same Kırağı executable icon used by the desktop build.
+Add-Type -AssemblyName System.Drawing
+$sourceIcon = [System.Drawing.Icon]::new("$PSScriptRoot\..\assets\Snowhush.ico")
+$sourceBitmap = $sourceIcon.ToBitmap()
+foreach ($asset in @(@{Name="StoreLogo.png"; Size=50}, @{Name="Square150x150Logo.png"; Size=150}, @{Name="Square44x44Logo.png"; Size=44})) {
+    $bitmap = [System.Drawing.Bitmap]::new($sourceBitmap, $asset.Size, $asset.Size)
+    $bitmap.Save((Join-Path "$stage\Assets" $asset.Name), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Dispose()
+}
+$sourceBitmap.Dispose()
+$sourceIcon.Dispose()
 Copy-Item "$PSScriptRoot\..\..\Resources\ThirdParty\Notices.txt" "$stage\ThirdPartyNotices.txt"
 # The Store wants four parts, the last one 0.
 (Get-Content -Raw "$PSScriptRoot\AppxManifest.xml").Replace('$VERSION', "$version.0") | Set-Content -NoNewline "$stage\AppxManifest.xml"

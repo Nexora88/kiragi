@@ -1,4 +1,4 @@
-name: Linux packages
+name: Kırağı release packages
 
 # Builds the Linux app's packages and adds them to a release: on its own once release.sh publishes one, or by
 # hand for a release that has none yet, built from the branch the run is started on.
@@ -15,12 +15,35 @@ permissions:
   contents: write
 
 jobs:
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Kırağı
+        run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $env:SNOWHUSH_APP = "$PWD/windows/target/release/Snowhush.exe"
+          cargo build --locked --release --bin Snowhush-Setup --features setup --manifest-path windows/Cargo.toml
+      - name: Attach installer to this fork's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$env:TAG" windows/target/release/Snowhush-Setup.exe --repo ${{ github.repository }} --clobber
+
   linux:
     name: Linux packages
     # An older glibc than ubuntu-latest has, so the app runs on older distributions too.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
       - run: cargo build --locked --release --manifest-path linux/Cargo.toml
       - run: linux/packaging/package.sh linux/target/release/snowhush dist

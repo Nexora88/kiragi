@@ -251,7 +251,7 @@ pub fn run(link: Option<String>) -> Result<()> {
             ..Default::default()
         };
         RegisterClassExW(&class);
-        let window = CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, w!("Snowhush"), WS_OVERLAPPED, 0, 0, 0, 0, None, None, Some(instance.into()), None)?;
+        let window = CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, w!("Kırağı"), WS_OVERLAPPED, 0, 0, 0, 0, None, None, Some(instance.into()), None)?;
         TASKBAR_CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")), Ordering::Relaxed);
 
         let settings = Settings::load();
@@ -883,11 +883,12 @@ fn updated(window: HWND, result: std::result::Result<Option<Release>, String>, a
 
 fn message(window: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
     let text: Vec<u16> = text.encode_utf16().chain([0]).collect();
-    unsafe { MessageBoxW(Some(window), PCWSTR(text.as_ptr()), w!("Snowhush"), style | MB_SETFOREGROUND | MB_TOPMOST) }
+    unsafe { MessageBoxW(Some(window), PCWSTR(text.as_ptr()), w!("Kırağı"), style | MB_SETFOREGROUND | MB_TOPMOST) }
 }
 
 /// A notification from the tray icon.
 fn notify(window: HWND, title: &str, text: &str) {
+    let title = format!("Kırağı — {title}");
     let mut data = NOTIFYICONDATAW {
         cbSize: size_of::<NOTIFYICONDATAW>() as u32,
         hWnd: window,
@@ -981,7 +982,7 @@ fn add_tray_icon(window: HWND, icon: HICON) {
         hIcon: icon,
         ..Default::default()
     };
-    for (slot, unit) in data.szTip.iter_mut().zip("Snowhush".encode_utf16()) {
+    for (slot, unit) in data.szTip.iter_mut().zip("Kırağı".encode_utf16()) {
         *slot = unit;
     }
     unsafe {

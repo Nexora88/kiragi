@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Snowhush
-GenericName=Desktop Snow
-Comment=Snow on your desktop
+Name=Kırağı
+Name[tr]=Kırağı
+GenericName=Desktop Winter Effects
+GenericName[tr]=Masaüstü Kış Efektleri
+Comment=Snow and seasonal effects on your desktop
+Comment[tr]=Masaüstünüzde kar ve mevsim efektleri
 Exec=snowhush %u
 Icon=snowhush
 Categories=Utility;

@@ -167,7 +167,7 @@ pub fn set_opens_at_login(on: bool) -> std::io::Result<()> {
     std::fs::write(
         path,
         format!(
-            "[Desktop Entry]\nType=Application\nName=Snowhush\nComment=Snow on your desktop\nExec=\"{}\"\nIcon=snowhush\nX-KDE-autostart-phase=2\n",
+            "[Desktop Entry]\nType=Application\nName=Kırağı\nName[tr]=Kırağı\nGenericName=Desktop Winter Effects\nGenericName[tr]=Masaüstü Kış Efektleri\nComment=Snow on your desktop\nComment[tr]=Masaüstünüzde kar efekti\nExec=\"{}\"\nIcon=snowhush\nX-KDE-autostart-phase=2\n",
             exe.display()
         ),
     )

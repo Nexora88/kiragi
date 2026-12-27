@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -15,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Kırağı branding and compatibility checks
+        run: python scripts/check-branding.py
       - name: Formatting
         run: |
           cargo fmt --check --manifest-path core/Cargo.toml
@@ -28,7 +32,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
+      - name: Build the Kırağı installer
+        shell: pwsh
+        run: |
+          $env:SNOWHUSH_APP = "$PWD/windows/target/release/Snowhush.exe"
+          cargo build --locked --release --bin Snowhush-Setup --features setup --manifest-path windows/Cargo.toml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kiragi-windows-installer
+          path: windows/target/release/Snowhush-Setup.exe
       # The app on its own, to try a branch on a Windows machine without installing the Store's package.
       - uses: actions/upload-artifact@v7
         with:
@@ -48,6 +62,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
       - run: cargo build --locked --release --manifest-path linux/Cargo.toml
       - run: linux/packaging/package.sh linux/target/release/snowhush dist
@@ -61,6 +76,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
       # The rooms of snowball fights, which the app links: build.sh makes it for both architectures, this for the runner's.
       - run: |
           cargo build --locked --release --manifest-path net/Cargo.toml

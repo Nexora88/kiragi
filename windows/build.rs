@@ -18,7 +18,7 @@ fn main() {
     }
     let version = env!("CARGO_PKG_VERSION");
     let icon_file = std::fs::read(ICON).expect("icon");
-    for (binary, description) in [("Snowhush", "Snowhush"), ("Snowhush-Setup", "Snowhush Setup")] {
+    for (binary, description) in [("Snowhush", "Kırağı"), ("Snowhush-Setup", "Kırağı Kurulumu")] {
         // A .res file opens with an empty entry.
         let mut res = vec![0, 0, 0, 0, 32, 0, 0, 0, 0xFF, 0xFF, 0, 0, 0xFF, 0xFF, 0, 0];
         res.extend([0; 16]);
@@ -77,7 +77,7 @@ fn version_info(version: &str, description: &str, filename: &str) -> Vec<u8> {
         ("InternalName", "Snowhush"),
         ("LegalCopyright", "© 2026 Mykhailo Bezruchko"),
         ("OriginalFilename", filename),
-        ("ProductName", "Snowhush"),
+        ("ProductName", "Kırağı"),
         ("ProductVersion", version),
     ]
     .map(|(key, text)| {

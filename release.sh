@@ -13,8 +13,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 version=${1:?usage: ./release.sh <version> [notes]}
-notes=${2:-"Snowhush $version"}
-repository=mbezruchko/Snowhush
+notes=${2:-"Kırağı $version"}
+repository=Nexora88/kis-ruhu
 profile=${NOTARY_PROFILE:-snowhush}
 sparkle_version=2.10.0
 dmgbuild_version=1.6.7
@@ -109,8 +109,8 @@ gh release create "v$version" "$dist/Snowhush.dmg" "$dist/appcast/appcast.xml" "
 echo "Released https://github.com/$repository/releases/tag/v$version"
 echo "GitHub Actions is adding the Linux packages; once they are there, linux/packaging/aur/update.sh $version brings the AUR package along."
 
-tap_repository=${HOMEBREW_TAP:-mbezruchko/homebrew-tap}
-if gh repo view "$tap_repository" >/dev/null 2>&1; then
+tap_repository=${HOMEBREW_TAP:-}
+if [[ -n "$tap_repository" ]] && gh repo view "$tap_repository" >/dev/null 2>&1; then
     echo "Updating the Homebrew cask…"
     tap=$(mktemp -d)
     gh repo clone "$tap_repository" "$tap" -- -q
