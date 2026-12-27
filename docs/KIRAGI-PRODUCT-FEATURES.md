@@ -10,7 +10,6 @@ Kırağı, masaüstünde çalışan mevsimsel bir atmosfer ve etkileşim uygulam
 - Kar/yaprak birikmesi ve erime.
 - Rüzgâr alanı, rastgele rüzgâr ve yön kontrolü.
 - Duvar kâğıdının derinliğinde dolaşan kardan adam karakterleri ve kartopu savaşı. Oyuncu duvar kâğıdına Ctrl ile tıklayarak kartopu atabilir; arkadaş davetiyle çevrim içi odaya katılabilir.
-- Arkadaş daveti, çevrim içi odaya katılma ve kartopu atma.
 
 Bu özellikler yeni çizgi film animasyonlarıyla taklit edilmeyecek; mevcut simülasyon ve çizim sistemleri korunarak menü, profil ve kullanım deneyimi geliştirilecektir.
 
@@ -52,6 +51,8 @@ Windows ayarları mevcut kullanıcı kayıt defteri alanında saklanır. Profill
 5. Kalıcılık: kullanıcının seçtiği mevsim, yoğunluk ve rüzgâr ayarlarını koruma.
 
 ## Sonraki aşamalar
+
+- Kardan Adam Atölyesi: kullanıcının masaüstüne kendi kardan adamını yerleştirmesi, boyutlandırması, aksesuar seçmesi ve yerleşimi duvar kâğıdı bazında saklaması. Teknik kapsam ve kabul ölçütleri: [KARDAN-ADAM-ATOLYESI.md](KARDAN-ADAM-ATOLYESI.md).
 
 - Mevsim geçişlerini kullanıcı kontrolüne bağlamak; otomatik mevsim değiştirmeyi varsayılan yapmamak.
 - Kartopu/kardan adam özelliğinin Windows'taki erişilebilirliğini ve ilk kullanım açıklamasını iyileştirmek.
