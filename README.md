@@ -20,6 +20,7 @@ Platform özellikleri aynı değildir; ayrıntılar ilgili kaynak kodunda ve sü
 
 - Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Windows temiz kurulum ve eski Snowhush kurulumundan yükseltme kontrol listesi: [docs/WINDOWS-UPGRADE-TEST.md](docs/WINDOWS-UPGRADE-TEST.md)
+- Kırağı mevsimsel ürün özellikleri ve geliştirme planı: [docs/KIRAGI-PRODUCT-FEATURES.md](docs/KIRAGI-PRODUCT-FEATURES.md)
 - Marka ve eski kurulum uyumluluğu denetimi: `python scripts/check-branding.py`
 
 ## Windows'ta derleme
