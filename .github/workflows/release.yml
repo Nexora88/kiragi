@@ -42,6 +42,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item windows/target/release/Snowhush.exe dist/Kiragi.exe
+          Copy-Item windows/target/release/Snowhush.exe dist/Kiragi-Windows-x64.exe
           Copy-Item LICENSE dist/LICENSE.txt
           Copy-Item README.md dist/README-Turkce.md
           if (Test-Path Resources/ThirdParty/Notices.txt) {
@@ -59,6 +60,7 @@ jobs:
           name: kiragi-windows-release
           path: |
             dist/Kiragi-Windows-x64-Portable.zip
+            dist/Kiragi-Windows-x64.exe
             dist/Kiragi-Windows-x64-Kurulum.exe
             dist/Kiragi-Windows-x64.msix
           if-no-files-found: error
@@ -96,6 +98,8 @@ jobs:
         with:
           name: kiragi-linux-release
           path: dist
+      - name: SHA-256 doğrulama dosyasını üret
+        run: sha256sum dist/* > dist/SHA256SUMS.txt
       - name: Sürümü yayımla
         env:
           GH_TOKEN: ${{ github.token }}
