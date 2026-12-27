@@ -38,7 +38,7 @@
 "performance" = "En akıcı çizim";
 "login" = "Oturum açılışında başlat";
 "updates" = "Güncellemeleri denetle…";
-"support" = "Kırağı projesini destekle";
+"support" = "Özgün geliştiriciyi destekle";
 "quit" = "Çıkış";
 "clear.snow" = "Karları temizle";
 "clear.autumn" = "Yaprakları temizle";
@@ -46,6 +46,7 @@
 "clear.snow.autumn" = "Karları ve yaprakları temizle";
 "clear.snow.blossom" = "Karları ve çiçek yapraklarını temizle";
 "clear.autumn.blossom" = "Yaprakları ve çiçekleri temizle";
+"welcome.title" = "MASAÜSTÜNÜZDE KAR YAĞIYOR.";
 "welcome.mac" = "Kırağı menü çubuğunda çalışır. Kar yağışını değiştirmek, biriken karı eritmek veya karı pencerelerin arkasında tutmak için kar tanesi simgesine tıkla. İmlecinle karı kenara süpürebilirsin.";
 "welcome.windows" = "Kırağı, sistem tepsisinde çalışır. Kar yağışını değiştirmek, biriken karı eritmek veya karı pencerelerinin arkasında tutmak için simgesine tıkla. İmlecinle karı kenara süpürebilirsin.";
 "welcome.start" = "Başlayalım";
