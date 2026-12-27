@@ -16,6 +16,12 @@ Bu depo, [Mykhailo Bezruchko'nun Snowhush açık kaynak projesinden](https://git
 
 Platform özellikleri aynı değildir; ayrıntılar ilgili kaynak kodunda ve sürüm notlarında belirtilir.
 
+## Katkı ve test
+
+- Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Windows temiz kurulum ve eski Snowhush kurulumundan yükseltme kontrol listesi: [docs/WINDOWS-UPGRADE-TEST.md](docs/WINDOWS-UPGRADE-TEST.md)
+- Marka ve eski kurulum uyumluluğu denetimi: `python scripts/check-branding.py`
+
 ## Windows'ta derleme
 Windows uygulamasını derlemek için:
 ```powershell
