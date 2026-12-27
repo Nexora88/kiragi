@@ -16,6 +16,7 @@ pub(crate) const LOCALES: [(&str, &str); 9] = [
     ("ru", include_str!("../../locales/ru.strings")),
     ("uk", include_str!("../../locales/uk.strings")),
     ("zh-Hans", include_str!("../../locales/zh-Hans.strings")),
+    ("tr", include_str!("../../locales/tr.strings")),
 ];
 
 static ENGLISH: OnceLock<HashMap<String, String>> = OnceLock::new();
