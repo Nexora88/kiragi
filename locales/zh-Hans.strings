@@ -95,3 +95,16 @@
 "fight.hint" = "⌘+点按墙纸来扔雪球";
 "fight.hint.ctrl" = "Ctrl+点按墙纸来扔雪球";
 "fight.hint.snowman" = "点按雪人来向他扔雪球";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "雪花正在\n你的桌面上飘落。";
+"profiles" = "强度配置";
+"profile.eco" = "节省资源 · 4 GB 内存";
+"profile.balanced" = "均衡 · 45%";
+"profile.lively" = "活跃 · 70%";
+"profile.intense" = "强劲 · 100%";
+"wind.presets" = "风力预设";
+"wind.calm" = "无风";
+"wind.breeze" = "微风";
+"wind.poyraz" = "博拉风";
+"performance.report" = "打开性能报告";
