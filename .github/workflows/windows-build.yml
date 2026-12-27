@@ -1,0 +1,65 @@
+name: Kırağı Windows build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - "core/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiragi-windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build native Kırağı app and packages
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build native desktop app
+        run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $env:SNOWHUSH_APP = "$PWD/windows/target/release/Snowhush.exe"
+          cargo build --locked --release --bin Snowhush-Setup --features setup --manifest-path windows/Cargo.toml
+      - name: Assemble Kırağı downloads
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item windows/target/release/Snowhush.exe dist/Kiragi.exe
+          Copy-Item windows/target/release/Snowhush-Setup.exe dist/Kiragi-Windows-x64-Kurulum.exe
+          Copy-Item LICENSE dist/LICENSE.txt
+          Copy-Item README.md dist/README-Turkce.md
+          if (Test-Path Resources/ThirdParty/Notices.txt) {
+            Copy-Item Resources/ThirdParty/Notices.txt dist/ThirdPartyNotices.txt
+          }
+          $files = @("dist/Kiragi.exe", "dist/LICENSE.txt", "dist/README-Turkce.md")
+          if (Test-Path "dist/ThirdPartyNotices.txt") { $files += "dist/ThirdPartyNotices.txt" }
+          Compress-Archive -Path $files -DestinationPath dist/Kiragi-Windows-x64-Portable.zip -Force
+      - name: Build MSIX
+        shell: pwsh
+        run: ./windows/store/pack.ps1 -Exe "$PWD/windows/target/release/Snowhush.exe" -Output "$PWD/dist/Kiragi-Windows-x64.msix"
+      - name: Upload native app and installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: kiragi-windows-installers
+          path: |
+            dist/Kiragi.exe
+            dist/Kiragi-Windows-x64-Kurulum.exe
+            dist/Kiragi-Windows-x64-Portable.zip
+            dist/Kiragi-Windows-x64.msix
+            dist/LICENSE.txt
+            dist/README-Turkce.md
+            dist/ThirdPartyNotices.txt
+          if-no-files-found: error
+          retention-days: 14
