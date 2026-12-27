@@ -95,7 +95,7 @@ impl ksni::Tray for Tray {
     }
 
     fn title(&self) -> String {
-        "Snowhush".into()
+        "Kırağı".into()
     }
 
     fn category(&self) -> ksni::Category {
@@ -127,7 +127,7 @@ impl ksni::Tray for Tray {
     }
 
     fn tool_tip(&self) -> ksni::ToolTip {
-        ksni::ToolTip { title: "Snowhush".into(), ..Default::default() }
+        ksni::ToolTip { title: "Kırağı".into(), ..Default::default() }
     }
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
