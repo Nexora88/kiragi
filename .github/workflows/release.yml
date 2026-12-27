@@ -1,4 +1,4 @@
-name: Linux packages
+name: Kırağı release packages
 
 # Builds the Linux app's packages and adds them to a release: on its own once release.sh publishes one, or by
 # hand for a release that has none yet, built from the branch the run is started on.
@@ -43,6 +43,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
       - run: cargo build --locked --release --manifest-path linux/Cargo.toml
       - run: linux/packaging/package.sh linux/target/release/snowhush dist
