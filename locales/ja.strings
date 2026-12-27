@@ -95,3 +95,16 @@
 "fight.hint" = "壁紙を⌘クリックで雪玉を投げる";
 "fight.hint.ctrl" = "壁紙をCtrlクリックで雪玉を投げる";
 "fight.hint.snowman" = "雪だるまをクリックで雪玉を投げる";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "デスクトップに\n雪が降っています。";
+"profiles" = "強度プロファイル";
+"profile.eco" = "省リソース · 4 GB RAM";
+"profile.balanced" = "バランス · 45%";
+"profile.lively" = "活発 · 70%";
+"profile.intense" = "強力 · 100%";
+"wind.presets" = "風のプリセット";
+"wind.calm" = "無風";
+"wind.breeze" = "そよ風";
+"wind.poyraz" = "ポヤズ";
+"performance.report" = "パフォーマンスレポートを開く";
