@@ -5,6 +5,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::thread::{self, JoinHandle};
+use std::time::Instant;
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
@@ -83,6 +84,9 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_FOCUS: u32 = 248;
+const ID_BREAK_MODE: u32 = 249;
+const TIMER_FOCUS: usize = 4;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -215,6 +219,9 @@ struct App {
     locked: bool,
     display_off: bool,
     away: bool,
+    focus_started: Option<Instant>,
+    focus_phase_break: Option<bool>,
+    break_mode: bool,
     /// The version the tray last announced.
     update: Option<String>,
 }
@@ -281,7 +288,8 @@ pub fn run(link: Option<String>) -> Result<()> {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
-        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, update: None }));
+        SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
+        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, focus_started: None, focus_phase_break: None, break_mode: false, update: None }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -347,6 +355,24 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_FOCUS => {
+            let transition = APP.with_borrow_mut(|app| {
+                let app = app.as_mut()?;
+                let started = app.focus_started?;
+                let elapsed = started.elapsed().as_secs() % (30 * 60);
+                let is_break = elapsed >= 25 * 60;
+                if app.focus_phase_break == Some(is_break) {
+                    None
+                } else {
+                    app.focus_phase_break = Some(is_break);
+                    Some(is_break)
+                }
+            });
+            if let Some(is_break) = transition {
+                notify(window, if is_break { "Mola zamanı" } else { "Odak zamanı" }, if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." });
+            }
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -538,6 +564,9 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
             Entry::Submenu { label: tr("opacity").to_string(), entries: opacities, shimmer: false },
         ]
     };
+    entries.push(Entry::item(ID_FOCUS, "Pomodoro başlat / durdur", false, true));
+    entries.push(Entry::item(ID_BREAK_MODE, "Tek tıkla Mola modu", false, true));
+    entries.push(Entry::Separator);
     entries.extend(accumulate(settings, !heaps.is_empty(), sliders));
     entries.extend(winds(settings, sliders));
     entries.push(Entry::Submenu { label: tr("mode").to_string(), entries: modes, shimmer: false });
@@ -728,6 +757,26 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
             }
         }
+        ID_FOCUS => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.focus_started.is_some() {
+                    app.focus_started = None;
+                    app.focus_phase_break = None;
+                    notify(window, "Pomodoro durduruldu", "Odak zamanlayıcısı durduruldu.");
+                } else {
+                    app.focus_started = Some(Instant::now());
+                    app.focus_phase_break = Some(false);
+                    notify(window, "Pomodoro başladı", "25 dakika odak, ardından 5 dakika mola.");
+                }
+            }
+        }),
+        ID_BREAK_MODE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.break_mode = !app.break_mode;
+                send(app, Command::Pause(app.break_mode));
+                notify(window, if app.break_mode { "Mola modu açık" } else { "Mola modu kapalı" }, if app.break_mode { "Masaüstü efektleri duraklatıldı." } else { "Masaüstü efektleri devam ediyor." });
+            }
+        }),
         ID_CLEAR => APP.with_borrow(|app| {
             if let Some(app) = app {
                 send(app, Command::ClearSnow(!prefs::animations_enabled()));
