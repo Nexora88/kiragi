@@ -10,6 +10,10 @@ install = read("windows/src/install.rs")
 build = read("windows/build.rs")
 manifest = read("windows/store/AppxManifest.xml")
 readme = read("README.md")
+linux_tray = read("linux/src/tray.rs")
+linux_desktop = read("linux/packaging/snowhush.desktop")
+linux_prefs = read("linux/src/prefs.rs")
+mac_app = read("Sources/Snowhush/AppDelegate.swift")
 en = read("locales/en.strings")
 tr = read("locales/tr.strings")
 import re
@@ -32,6 +36,10 @@ checks = {
     "Turkish locale has every English key": set(keys(en)) == set(keys(tr)),
     "Turkish welcome title is localized": '"welcome.title" = "MASAÜSTÜNÜZDE KAR YAĞIYOR."' in tr,
     "Welcome screen reads its localized title": 'title: tr("welcome.title")' in read("windows/src/welcome.rs"),
+    "Linux tray title uses Kırağı": '"Kırağı".into()' in linux_tray and 'title: "Kırağı".into()' in linux_tray,
+    "Linux desktop entry uses Kırağı": "Name=Kırağı" in linux_desktop,
+    "Linux autostart entry uses Kırağı": "Name=Kırağı" in linux_prefs,
+    "macOS status icon accessibility name uses Kırağı": 'accessibilityDescription: "Kırağı"' in mac_app,
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
 }
 
