@@ -82,6 +82,8 @@ pub enum Command {
     Depth(bool),
     /// Off while the screen is locked, asleep or the session is away.
     Active(bool),
+    /// User-requested focus/break pause, independent of system lock and power state.
+    Pause(bool),
     Scatter(Vec<Piece>),
     /// Starts the snowfall held back for the welcome window.
     ReleaseSnowfall,
@@ -148,6 +150,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
+    let mut system_active = true;
+    let mut paused = false;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -338,12 +342,23 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     });
                 }
                 Command::Active(on) => {
-                    if on && !active {
+                    system_active = on;
+                    let should_run = system_active && !paused;
+                    if should_run && !active {
                         screens.iter_mut().for_each(Screen::resume);
                     }
                     tracker::watch_shell_state(on);
-                    active = on;
-                    log!("active: {on}");
+                    active = should_run;
+                    log!("system active: {on}, rendering active: {active}");
+                }
+                Command::Pause(on) => {
+                    paused = on;
+                    let should_run = system_active && !paused;
+                    if should_run && !active {
+                        screens.iter_mut().for_each(Screen::resume);
+                    }
+                    active = should_run;
+                    log!("focus pause: {on}, rendering active: {active}");
                 }
             }
         }
