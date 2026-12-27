@@ -291,7 +291,23 @@ pub fn run(link: Option<String>) -> Result<()> {
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
-        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, focus_started: None, focus_phase_break: None, break_mode: false, smart_pause: false, update: None }));
+        APP.set(Some(App {
+            settings,
+            commands,
+            wake,
+            snow,
+            icon,
+            emblem,
+            light,
+            locked: false,
+            display_off: false,
+            away: false,
+            focus_started: None,
+            focus_phase_break: None,
+            break_mode: false,
+            smart_pause: false,
+            update: None,
+        }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -373,7 +389,11 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                 }
             });
             if let Some(is_break) = transition {
-                notify(window, if is_break { "Mola zamanı" } else { "Odak zamanı" }, if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." });
+                notify(
+                    window,
+                    if is_break { "Mola zamanı" } else { "Odak zamanı" },
+                    if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." },
+                );
             }
             LRESULT(0)
         }
@@ -777,14 +797,22 @@ fn choose(window: HWND, chosen: u32, login: bool) {
             if let Some(app) = app {
                 app.break_mode = !app.break_mode;
                 send(app, Command::Pause(app.break_mode));
-                notify(window, if app.break_mode { "Mola modu açık" } else { "Mola modu kapalı" }, if app.break_mode { "Masaüstü efektleri duraklatıldı." } else { "Masaüstü efektleri devam ediyor." });
+                notify(
+                    window,
+                    if app.break_mode { "Mola modu açık" } else { "Mola modu kapalı" },
+                    if app.break_mode { "Masaüstü efektleri duraklatıldı." } else { "Masaüstü efektleri devam ediyor." },
+                );
             }
         }),
         ID_SMART_PAUSE => APP.with_borrow_mut(|app| {
             if let Some(app) = app {
                 app.smart_pause = !app.smart_pause;
                 send(app, Command::SmartPause(app.smart_pause));
-                notify(window, if app.smart_pause { "Akıllı duraklatma açık" } else { "Akıllı duraklatma kapalı" }, "Windows tam ekran / sunum etkinliği algılandığında efektler duraklatılır.");
+                notify(
+                    window,
+                    if app.smart_pause { "Akıllı duraklatma açık" } else { "Akıllı duraklatma kapalı" },
+                    "Windows tam ekran / sunum etkinliği algılandığında efektler duraklatılır.",
+                );
             }
         }),
         ID_CLEAR => APP.with_borrow(|app| {
