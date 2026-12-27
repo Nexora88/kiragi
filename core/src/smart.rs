@@ -19,11 +19,7 @@ pub fn pomodoro_phase(elapsed_seconds: u64, work_minutes: u16, break_minutes: u1
     let rest = u64::from(break_minutes) * 60;
     let cycle = work + rest;
     let within = elapsed_seconds % cycle;
-    if within < work {
-        Some((FocusPhase::Work, work - within))
-    } else {
-        Some((FocusPhase::Break, cycle - within))
-    }
+    if within < work { Some((FocusPhase::Work, work - within)) } else { Some((FocusPhase::Break, cycle - within)) }
 }
 
 /// Whether the overlay should pause because the user is in a high-focus full-screen activity.
