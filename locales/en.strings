@@ -104,3 +104,12 @@
 "fight.hint" = "⌘-click the wallpaper to throw a snowball";
 "fight.hint.ctrl" = "Ctrl-click the wallpaper to throw a snowball";
 "fight.hint.snowman" = "Click a snowman to throw a snowball at him";
+"profiles" = "Intensity profiles";
+"profile.eco" = "Low resource · 4 GB RAM";
+"profile.balanced" = "Balanced · 45%";
+"profile.lively" = "Lively · 70%";
+"profile.intense" = "Intense · 100%";
+"wind.presets" = "Wind presets";
+"wind.calm" = "Calm";
+"wind.breeze" = "Breeze";
+"wind.poyraz" = "Poyraz";
