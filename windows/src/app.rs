@@ -516,6 +516,7 @@ fn apply_cli_settings(settings: &mut Settings, args: &[String]) -> std::result::
     if args.len() % 2 != 0 {
         return Err("Her seçenek için bir değer gerekli.".to_string());
     }
+    let mut next = *settings;
     let mut season_changed = false;
     let mut wind_changed = false;
     for pair in args.chunks_exact(2) {
@@ -529,22 +530,23 @@ fn apply_cli_settings(settings: &mut Settings, args: &[String]) -> std::result::
                     "otomatik" | "auto" => return Err("Otomatik mevsim seçimi henüz Windows arayüzüne bağlanmadı.".to_string()),
                     value => return Err(format!("Bilinmeyen mevsim: {value}")),
                 };
-                settings.picked.pick(mode);
+                next.picked.pick(mode);
                 season_changed = true;
             }
             "--ruzgar" | "--wind" => {
-                settings.wind = match pair[1].to_lowercase().as_str() {
+                next.wind = match pair[1].to_lowercase().as_str() {
                     "sakin" | "calm" => Wind::CALM,
                     "esinti" | "breeze" => Wind::new(20, 45),
                     "poyraz" => Wind::new(45, 45),
                     value => return Err(format!("Bilinmeyen rüzgâr: {value}")),
                 };
-                settings.wind_random = false;
+                next.wind_random = false;
                 wind_changed = true;
             }
             flag => return Err(format!("Bilinmeyen seçenek: {flag}")),
         }
     }
+    *settings = next;
     Ok((season_changed, wind_changed))
 }
 
