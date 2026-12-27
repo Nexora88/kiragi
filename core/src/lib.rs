@@ -9,11 +9,11 @@ pub mod modes;
 pub mod new_year;
 pub mod preview;
 pub mod simulation;
-pub mod weather;
 pub mod snowman;
 pub mod text;
 pub mod version;
 pub mod wallpaper;
+pub mod weather;
 pub mod wind;
 
 #[cfg(test)]
