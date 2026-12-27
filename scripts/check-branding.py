@@ -43,6 +43,8 @@ checks = {
     "Linux autostart entry uses Kırağı": "Name=Kırağı" in linux_prefs,
     "macOS status icon accessibility name uses Kırağı": 'accessibilityDescription: "Kırağı"' in mac_app,
     "Windows offers saved effect profiles": all(key in app for key in ["profile.eco", "profile.balanced", "profile.lively", "profile.intense"]),
+    "Performance report is accessible from the tray menu": "ID_PERF_LOG" in app and "performance.report" in app and "notepad.exe" in app,
+    "Performance report label exists in both supported product locales": "performance.report" in en and "performance.report" in tr,
     "Windows offers named wind presets": all(key in app for key in ["wind.calm", "wind.breeze", "wind.poyraz"]),
     "Low-resource profile disables always-on max performance": "settings.max_performance = false;" in app,
     "Profile selections persist to existing settings storage": "settings.save();" in app and "write(w!(\"intensity\"), self.intensity);" in read("windows/src/prefs.rs"),
