@@ -86,6 +86,7 @@ const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
 const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
+const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
@@ -222,6 +223,7 @@ struct App {
     focus_started: Option<Instant>,
     focus_phase_break: Option<bool>,
     break_mode: bool,
+    smart_pause: bool,
     /// The version the tray last announced.
     update: Option<String>,
 }
@@ -289,7 +291,7 @@ pub fn run(link: Option<String>) -> Result<()> {
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
-        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, focus_started: None, focus_phase_break: None, break_mode: false, update: None }));
+        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, focus_started: None, focus_phase_break: None, break_mode: false, smart_pause: false, update: None }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -566,6 +568,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     };
     entries.push(Entry::item(ID_FOCUS, "Pomodoro başlat / durdur", false, true));
     entries.push(Entry::item(ID_BREAK_MODE, "Tek tıkla Mola modu", false, true));
+    entries.push(Entry::item(ID_SMART_PAUSE, "Tam ekranda akıllı duraklatma", false, true));
     entries.push(Entry::Separator);
     entries.extend(accumulate(settings, !heaps.is_empty(), sliders));
     entries.extend(winds(settings, sliders));
@@ -775,6 +778,13 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 app.break_mode = !app.break_mode;
                 send(app, Command::Pause(app.break_mode));
                 notify(window, if app.break_mode { "Mola modu açık" } else { "Mola modu kapalı" }, if app.break_mode { "Masaüstü efektleri duraklatıldı." } else { "Masaüstü efektleri devam ediyor." });
+            }
+        }),
+        ID_SMART_PAUSE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.smart_pause = !app.smart_pause;
+                send(app, Command::SmartPause(app.smart_pause));
+                notify(window, if app.smart_pause { "Akıllı duraklatma açık" } else { "Akıllı duraklatma kapalı" }, "Windows tam ekran / sunum etkinliği algılandığında efektler duraklatılır.");
             }
         }),
         ID_CLEAR => APP.with_borrow(|app| {
