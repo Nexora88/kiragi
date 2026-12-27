@@ -240,13 +240,27 @@ thread_local! {
 
 /// Marks a link to a room handed over in WM_COPYDATA by another copy of Snowhush.
 const LINK: usize = 0x534E_4C4B;
+/// Command-line settings forwarded to the already-running instance.
+const CLI_OPTIONS: usize = 0x534E_434C;
 
 /// Hands a link to a snowball fight to the copy of Snowhush already running. Returns whether it took it.
 pub fn hand_over(link: &str) -> bool {
-    let text: Vec<u16> = link.encode_utf16().collect();
+    hand_over_payload(LINK, link)
+}
+
+/// Sends CLI options to the running controller, rather than silently exiting on a second launch.
+pub fn hand_over_cli(args: &[String]) -> bool {
+    if args.is_empty() {
+        return true;
+    }
+    hand_over_payload(CLI_OPTIONS, &args.join("\n"))
+}
+
+fn hand_over_payload(kind: usize, payload: &str) -> bool {
+    let text: Vec<u16> = payload.encode_utf16().collect();
     unsafe {
         let Ok(window) = FindWindowW(CLASS, PCWSTR::null()) else { return false };
-        let data = COPYDATASTRUCT { dwData: LINK, cbData: (text.len() * 2) as u32, lpData: text.as_ptr() as *mut c_void };
+        let data = COPYDATASTRUCT { dwData: kind, cbData: (text.len() * 2) as u32, lpData: text.as_ptr() as *mut c_void };
         let mut result = 0;
         SendMessageTimeoutW(window, WM_COPYDATA, WPARAM(0), LPARAM(&raw const data as isize), SMTO_ABORTIFHUNG, 5000, Some(&mut result)).0 != 0
             && result == 1
@@ -256,7 +270,7 @@ pub fn hand_over(link: &str) -> bool {
 /// The tray icon and its menu, and the system events that pause the snow, on the main thread;
 /// the snow itself runs on its own thread so menus and other modal loops never stall it. `link`, to a snowball fight,
 /// is joined once the snow runs.
-pub fn run(link: Option<String>) -> Result<()> {
+pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
     unsafe {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let instance = GetModuleHandleW(None)?;
@@ -271,7 +285,13 @@ pub fn run(link: Option<String>) -> Result<()> {
         let window = CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, w!("Kırağı"), WS_OVERLAPPED, 0, 0, 0, 0, None, None, Some(instance.into()), None)?;
         TASKBAR_CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")), Ordering::Relaxed);
 
-        let settings = Settings::load();
+        let mut settings = Settings::load();
+        if !cli_args.is_empty() {
+            match apply_cli_settings(&mut settings, &cli_args) {
+                Ok(_) => settings.save(),
+                Err(error) => log!("CLI options ignored: {error}"),
+            }
+        }
         let (commands, receiver) = mpsc::channel();
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
@@ -358,13 +378,37 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_COPYDATA => {
             let data = unsafe { &*(lparam.0 as *const COPYDATASTRUCT) };
-            if data.dwData != LINK || data.lpData.is_null() {
+            if data.lpData.is_null() || data.cbData == 0 || data.cbData % 2 != 0 {
                 return LRESULT(0);
             }
             let units = unsafe { std::slice::from_raw_parts(data.lpData as *const u16, data.cbData as usize / 2) };
-            let link = String::from_utf16_lossy(units);
-            APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
-            LRESULT(1)
+            let payload = String::from_utf16_lossy(units);
+            match data.dwData {
+                LINK => {
+                    APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(payload))));
+                    LRESULT(1)
+                }
+                CLI_OPTIONS => {
+                    let args: Vec<String> = payload.lines().map(str::to_owned).collect();
+                    let applied = APP.with_borrow_mut(|app| {
+                        let Some(app) = app else { return false };
+                        match apply_cli_to_app(app, &args) {
+                            Ok(()) => true,
+                            Err(error) => {
+                                log!("CLI command rejected: {error}");
+                                false
+                            }
+                        }
+                    });
+                    if applied {
+                        refresh_icon(window);
+                        LRESULT(1)
+                    } else {
+                        LRESULT(0)
+                    }
+                }
+                _ => LRESULT(0),
+            }
         }
         WM_TIMER if wparam.0 == TIMER_UPDATES => {
             unsafe { SetTimer(Some(window), TIMER_UPDATES, DAY, None) };
@@ -465,6 +509,56 @@ fn send(app: &App, command: Command) {
     unsafe {
         let _ = SetEvent(app.wake);
     }
+}
+
+/// Applies the supported Windows CLI subset to settings. Unsupported seasons fail explicitly.
+fn apply_cli_settings(settings: &mut Settings, args: &[String]) -> std::result::Result<(bool, bool), String> {
+    if args.len() % 2 != 0 {
+        return Err("Her seçenek için bir değer gerekli.".to_string());
+    }
+    let mut season_changed = false;
+    let mut wind_changed = false;
+    for pair in args.chunks_exact(2) {
+        match pair[0].as_str() {
+            "--mevsim" | "--season" => {
+                let mode = match pair[1].to_lowercase().as_str() {
+                    "kis" | "kış" | "winter" => Mode::Snow,
+                    "ilkbahar" | "spring" => Mode::Blossom,
+                    "sonbahar" | "autumn" => Mode::Autumn,
+                    "yaz" | "summer" => return Err("Yaz modu henüz mevcut efekt motorunda bulunmuyor.".to_string()),
+                    "otomatik" | "auto" => return Err("Otomatik mevsim seçimi henüz Windows arayüzüne bağlanmadı.".to_string()),
+                    value => return Err(format!("Bilinmeyen mevsim: {value}")),
+                };
+                settings.picked.pick(mode);
+                season_changed = true;
+            }
+            "--ruzgar" | "--wind" => {
+                settings.wind = match pair[1].to_lowercase().as_str() {
+                    "sakin" | "calm" => Wind::CALM,
+                    "esinti" | "breeze" => Wind::new(20, 45),
+                    "poyraz" => Wind::new(45, 45),
+                    value => return Err(format!("Bilinmeyen rüzgâr: {value}")),
+                };
+                settings.wind_random = false;
+                wind_changed = true;
+            }
+            flag => return Err(format!("Bilinmeyen seçenek: {flag}")),
+        }
+    }
+    Ok((season_changed, wind_changed))
+}
+
+/// Applies a validated command to the live renderer and persists the resulting settings.
+fn apply_cli_to_app(app: &mut App, args: &[String]) -> std::result::Result<(), String> {
+    let (season_changed, wind_changed) = apply_cli_settings(&mut app.settings, args)?;
+    app.settings.save();
+    if season_changed {
+        switch_modes(app);
+    }
+    if wind_changed {
+        send(app, Command::Wind { wind: app.settings.wind, random: false });
+    }
+    Ok(())
 }
 
 fn show_menu(window: HWND, x: i32, y: i32) {
