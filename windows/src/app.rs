@@ -611,6 +611,15 @@ fn winds(settings: &Settings, drawn: bool) -> Vec<Entry> {
                 can_reset: off_default,
                 shown: open,
             },
+            Entry::Submenu {
+                label: tr("wind.presets").to_string(),
+                entries: vec![
+                    Entry::choice(ID_WIND_CALM, tr("wind.calm"), !random && blowing.strength == 0),
+                    Entry::choice(ID_WIND_BREEZE, tr("wind.breeze"), !random && blowing.strength == 20 && blowing.direction == 45),
+                    Entry::choice(ID_WIND_POYRAZ, tr("wind.poyraz"), !random && blowing.strength == 45 && blowing.direction == 45),
+                ],
+                shimmer: false,
+            },
         ];
     }
     let set = !random;
@@ -635,6 +644,15 @@ fn winds(settings: &Settings, drawn: bool) -> Vec<Entry> {
     }
     entries.extend([
         Entry::Separator,
+        Entry::Submenu {
+            label: tr("wind.presets").to_string(),
+            entries: vec![
+                Entry::choice(ID_WIND_CALM, tr("wind.calm"), !random && blowing.strength == 0),
+                Entry::choice(ID_WIND_BREEZE, tr("wind.breeze"), !random && blowing.strength == 20 && blowing.direction == 45),
+                Entry::choice(ID_WIND_POYRAZ, tr("wind.poyraz"), !random && blowing.strength == 45 && blowing.direction == 45),
+            ],
+            shimmer: false,
+        },
         Entry::item(ID_WIND_RANDOM, tr("random"), random, true),
         Entry::item(ID_WIND_RESET, tr("reset"), false, off_default),
     ]);
