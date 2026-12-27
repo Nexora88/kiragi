@@ -75,7 +75,7 @@ final class SnowballRoom {
         let online: Bool?
     }
 
-    private static let settings = URL(string: "https://snowhush.app/relay.json")!
+    private static let settings = URL(string: "https://raw.githubusercontent.com/Nexora88/kis-ruhu/main/site/relay.json")!
 
     /// The relay to go through and whether playing online is on: a relay of one's own if set, else what the site
     /// says, else what it last said, else iroh's public relays. Asked only on opening or joining a room, three seconds
