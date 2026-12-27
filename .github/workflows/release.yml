@@ -1,53 +1,126 @@
-name: Kırağı release packages
+name: Kırağı sürüm paketleri
 
-# Builds the Linux app's packages and adds them to a release: on its own once release.sh publishes one, or by
-# hand for a release that has none yet, built from the branch the run is started on.
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: The release to add them to, such as v0.6.0
+        description: "Paketlenecek mevcut etiket (ör. v0.17.0)"
         required: true
+        type: string
 
 permissions:
   contents: write
 
-jobs:
+concurrency:
+  group: kiragi-release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
 
+jobs:
   windows:
-    name: Windows installer
+    name: Windows uygulaması, kurulum ve MSIX
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build Kırağı
+      - name: Dağıtım klasörünü hazırla
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force dist | Out-Null
+      - name: Windows uygulamasını derle
         run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
-      - name: Build Windows installer
+      - name: Kurulum programını derle
         shell: pwsh
         run: |
           $env:SNOWHUSH_APP = "$PWD/windows/target/release/Snowhush.exe"
           cargo build --locked --release --bin Snowhush-Setup --features setup --manifest-path windows/Cargo.toml
-      - name: Attach installer to this fork's release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$env:TAG" windows/target/release/Snowhush-Setup.exe --repo ${{ github.repository }} --clobber
+      - name: Taşınabilir Windows paketi oluştur
+        shell: pwsh
+        run: |
+          Copy-Item windows/target/release/Snowhush.exe dist/Kiragi.exe
+          Copy-Item LICENSE dist/LICENSE.txt
+          Copy-Item README.md dist/README-Turkce.md
+          if (Test-Path Resources/ThirdParty/Notices.txt) {
+            Copy-Item Resources/ThirdParty/Notices.txt dist/ThirdPartyNotices.txt
+          }
+          Compress-Archive -Path dist/Kiragi.exe,dist/LICENSE.txt,dist/README-Turkce.md -DestinationPath dist/Kiragi-Windows-x64-Portable.zip -Force
+          Copy-Item windows/target/release/Snowhush-Setup.exe dist/Kiragi-Windows-x64-Kurulum.exe
+      - name: MSIX paketi oluştur
+        shell: pwsh
+        run: ./windows/store/pack.ps1 -Exe "$PWD/windows/target/release/Snowhush.exe" -Output "$PWD/dist/Kiragi-Windows-x64.msix"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kiragi-windows-release
+          path: |
+            dist/Kiragi-Windows-x64-Portable.zip
+            dist/Kiragi-Windows-x64-Kurulum.exe
+            dist/Kiragi-Windows-x64.msix
+          if-no-files-found: error
 
   linux:
-    name: Linux packages
-    # An older glibc than ubuntu-latest has, so the app runs on older distributions too.
+    name: Linux paketleri
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
-      - run: cargo build --locked --release --manifest-path linux/Cargo.toml
-      - run: linux/packaging/package.sh linux/target/release/snowhush dist
-      - run: gh release upload "$TAG" dist/* --clobber
+      - name: Sistem bağımlılıkları
+        run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
+      - name: Linux uygulamasını derle
+        run: cargo build --locked --release --manifest-path linux/Cargo.toml
+      - name: Linux paketlerini oluştur
+        run: linux/packaging/package.sh linux/target/release/snowhush dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kiragi-linux-release
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: GitHub Release oluştur
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: kiragi-windows-release
+          path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          name: kiragi-linux-release
+          path: dist
+      - name: Sürümü yayımla
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          NOTES="$(mktemp)"
+          cat > "$NOTES" <<'EOF'
+          ## Kırağı
+
+          Masaüstünüzde yaşayan mevsimler.
+
+          ### Windows
+          - Kiragi-Windows-x64-Kurulum.exe: Windows kurulum sihirbazı.
+          - Kiragi-Windows-x64-Portable.zip: taşınabilir paket.
+          - Kiragi-Windows-x64.msix: MSIX paketi; imzalama/yükleme koşulları Windows'a göre değişebilir.
+
+          ### Lisans ve kullanım
+          Bu proje PolyForm Noncommercial License 1.0.0 koşulları altındadır. Kişisel ve hobi amaçlı ticari olmayan kullanım için ücretsizdir. Ticari kullanım veya ticari dağıtım izni vermez; bunun için hak sahibinden ayrıca izin alınmalıdır. Lisans dosyasını ve zorunlu bildirimi koruyun.
+
+          Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
+
+          Kırağı, Mykhailo Bezruchko'nun Snowhush projesinden çatallanmıştır. Özgün motorun telif hakları ilgili hak sahibine aittir.
+          EOF
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Kırağı $TAG" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Kırağı $TAG" --notes-file "$NOTES"
+          fi
