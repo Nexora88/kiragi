@@ -1,0 +1,76 @@
+# Kırağı — canlı hava ve masaüstü etkileşim tasarımı
+
+Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.rs` içindeki saf politika ve testler tamamlanmıştır; Windows ağ istemcisi, konum seçimi ve tepsi arayüzü henüz bu politikaya bağlanmış değildir. Bu nedenle canlı hava eşitlemesi şu an yayımlanmış/çalışan özellik olarak tanıtılamaz.
+
+## 1. Canlı hava durumu
+
+### Kullanıcı kontrolü ve gizlilik
+- Özellik varsayılan olarak kapalıdır.
+- Kullanıcı şehir aramasıyla bir şehir seçebilir; kesin GPS/konum izni zorunlu tutulmaz.
+- İstenirse ayrıca Windows konum izniyle yaklaşık koordinat kullanılabilir. İzin verilmezse elle seçilen şehir kullanılır.
+- Koordinatlar ve hava verisi reklam/analitik amacıyla gönderilmez; mümkünse yalnızca yerel ayarlarda tutulur.
+- Hava verisi sağlayıcısı, istek sıklığı ve gizlilik bağlantısı ayarlar ekranında açıkça gösterilir.
+- Çevrimdışı kalındığında son veri kısa süre gösterilebilir; eski veri yeniymiş gibi uygulanmaz.
+
+### Veri kaynağı ve eşitleme
+- İlk adaptör için API anahtarı gerektirmeyen Open-Meteo değerlendirilir; üretim entegrasyonundan önce güncel kullanım koşulları ve atıf gereksinimleri doğrulanmalıdır.
+- Konum seçimi kullanıcı etkileşimiyle yapılır; hava durumu yaklaşık 30 dakikada bir yenilenir.
+- İstekler zaman aşımı, yeniden deneme aralığı ve hata durumunda geri çekilme ile sınırlandırılır.
+- Ağ isteği çizim döngüsünde veya ana UI thread'inde çalışmaz.
+- Gözlem zaman damgası ve yaş sınırı doğrulanır; gelecek zamanlı veya eski gözlem efektleri değiştiremez.
+
+### Efekt politikası
+- Kar kodları mevcut kar efektini, yağış/sağanak kodları mevcut yağmur efektini önerir.
+- Yağış olmayan açık/bulutlu hava kullanıcının elle seçtiği modu değiştirmez.
+- Rüzgâr hızı mevcut rüzgâr kontrolünün sınırlarına ölçeklenir; yön meteorolojik kuzey referansından mevcut pusula modeline çevrilir.
+- Kullanıcı her zaman Elle / Hava durumuna göre / Kapalı seçenekleri arasında geçebilir.
+- Kullanıcının elle yaptığı seçim, açıkça tekrar otomatik moda dönene kadar korunur.
+- Düşük güç ve 4 GB RAM profillerinde güncelleme sıklığı azaltılır; animasyon kare hızı artırılmaz.
+
+## 2. İlk 3 saniyelik görsel kanca
+
+- Açılışta kısa ve sakin bir “Şehrin havası masaüstünde” kartı: şehir, sıcaklık, hava ikonu ve son güncelleme.
+- Kart kalıcı bir pencere veya reklam gibi davranmaz; tepsi menüsünden açılıp kapatılır.
+- Yağmur/kar değişimi sert kesme yerine birkaç saniyelik yumuşak geçiştir.
+- Hava durumu izni verilmediyse demo/sahte canlı veri gösterilmez; kullanıcıdan şehir seçmesi istenir.
+
+## 3. Fareyle kar temizleme
+
+- Mevcut imleç etkileşimi ve birikinti fiziği korunur; yeni etkileşim yalnızca kar birikintisinin bulunduğu alt kenar/başlık bölgelerinde tetiklenir.
+- Hızlı sürtme, birikintiyi parçacıklara ayırır; parçacıklar mevcut yerçekimi ve birikme fiziğine katılır.
+- Ekran altı birikinti miktarı sınırlandırılır; bellek büyümesi ve kalıcı performans kaybı olmaz.
+- Etkileşim kapatılabilir ve klavye/erişilebilirlik kullanımını engellemez.
+
+## 4. Türkiye'ye özel günler ve Mola modu
+
+- 23 Nisan: balon/çiçek temalı, isteğe bağlı kısa efekt.
+- 19 Mayıs ve 29 Ekim: kırmızı-beyaz konfeti/yaprak teması; kullanıcı isterse sessiz ve düşük yoğunluklu.
+- Takvim yerel saat dilimini kullanır; günler varsayılan olarak otomatik açılmaz, kullanıcıya önceden bildirim ve aç/kapat tercihi sunulur.
+- “Mola Ver” modu mevcut yağmur/kar efektini düşük yoğunlukta bırakır; ekranı karartma yalnızca opsiyonel ve geri alınabilir olur.
+- Ses varsayılan olarak kapalıdır; kullanıcı açıkça etkinleştirirse ses seviyesi ve sessize alma kontrolü sunulur.
+
+## 5. Ses tepkisi — deneysel
+
+- İlk sürümde Spotify/YouTube hesaplarına bağlanılmaz ve içerik/şarkı bilgisi okunmaz.
+- İleride yalnızca kullanıcının açık izniyle sistem loopback ses seviyesinden anonim RMS/beat zarfı hesaplanabilir; ses kaydı veya ağ aktarımı yapılmaz.
+- Ses algılama kapatıldığında ilgili yakalama kaynağı tamamen serbest bırakılır.
+- Erişilebilirlik, gizlilik ve düşük kaynak tüketimi testleri tamamlanmadan varsayılan özelliğe dönüşmez.
+
+## 6. Kabul testleri
+
+- Politika birim testleri: WMO kar/yağmur kodları, kuru hava davranışı, rüzgâr sınırları, yön normalizasyonu, eski/gelecek gözlem reddi.
+- Ağ adaptörü: zaman aşımı, çevrimdışı, geçersiz JSON, HTTP hata kodu, sağlayıcı limitleri ve tekrar deneme.
+- Gizlilik: izin verilmeden kesin konum çağrısı yapılmaması; konum kapatıldığında kayıtların temizlenmesi.
+- UI: Elle/Hava durumuna göre/Kapalı durumlarının yeniden başlatmada korunması ve manuel override'ın otomatikçe ezilmemesi.
+- Görsel: kar/yağmur geçişi, fareyle kar temizleme, çoklu monitör ve yüksek DPI.
+- Performans: 4 GB RAM hedef profili, boşta CPU, ağ istek sayısı, uyku/uyanma ve pil tasarrufu.
+- Sosyal paylaşım: X için GIF/video çekiminde kullanıcı konumu, IP, hesap adı veya özel masaüstü içeriği görünmez.
+
+## Uygulama sırası
+
+1. Saf hava-politikası çekirdeği ve birim testleri. (Bu PR)
+2. Kullanıcı şehir seçimi ve Open-Meteo adaptörü; sahte veri olmadan entegrasyon testleri.
+3. Tepsi menüsünde Elle / Hava durumu / Kapalı ve şehir/son güncelleme görünümü.
+4. Fareyle kar temizleme etkileşimi.
+5. Mola modu ve Türkiye özel gün temaları.
+6. İzinli, yerel ses seviyesi tepkisi için ayrı deneysel PR.
