@@ -34,9 +34,13 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 
 Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
 
+## Web sitesi ve paylaşım
+
+Tanıtım sayfası `site/` dizinindedir; mevsim takvimi önizlemesi, ürün farkları, indirme seçenekleri ve X paylaşım bağlantısı içerir. Vercel projesi bağlandıktan sonra canlı adres bu bölümde duyurulacaktır.
+
 ## İndirme
 
-Resmî Kırağı derlemeleri ve sürümler yalnızca bu deponun GitHub Releases sayfasında yayımlanır:
+Windows sürümünde kurulum EXE, tek dosyalık uygulama EXE, taşınabilir ZIP ve MSIX paketleri GitHub Actions ile hazırlanır. SHA-256 doğrulama listesi sürüm varlıklarına eklenir. Resmî Kırağı derlemeleri ve sürümler yalnızca bu deponun GitHub Releases sayfasında yayımlanır:
 
 **[Kırağı sürümlerini görüntüle](https://github.com/Nexora88/kis-ruhu/releases)**
 

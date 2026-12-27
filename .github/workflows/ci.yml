@@ -21,7 +21,9 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt
       - name: Kırağı branding and compatibility checks
-        run: python scripts/check-branding.py
+        run: |
+          python scripts/check-branding.py
+          python scripts/check-site.py
       - name: Formatting
         run: |
           cargo fmt --check --manifest-path core/Cargo.toml

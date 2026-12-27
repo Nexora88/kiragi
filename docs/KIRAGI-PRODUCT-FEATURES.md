@@ -54,11 +54,40 @@ Windows ayarları mevcut kullanıcı kayıt defteri alanında saklanır. Profill
 4. Hafif çalışma: yoğunluğu ve görsel yükü kullanıcıya açıkça kontrol ettirme.
 5. Kalıcılık: kullanıcının seçtiği mevsim, yoğunluk ve rüzgâr ayarlarını koruma.
 
+## Dört mevsim otomasyonu — sıradaki ürün aşaması
+
+Kaynakta kar, yağmur, yaprak ve kiraz çiçeği efekt aileleri zaten vardır. Eksik olan, bu efektleri mevsim takvimiyle bağlayan ve kullanıcıya kişiselleştirme sunan masaüstü katmanıdır. Web sayfasındaki sayaç sadece önizlemedir; masaüstü uygulamasında bu özellik henüz tamamlanmış değildir.
+
+### Beklenen davranış
+
+- **İlkbahara giriş:** Geçiş tarihinden önce geri sayım; kullanıcının belirlediği sabah saatinde çiçek yapraklarının yumuşakça başlaması.
+- **Yaz:** Daha sade, düşük yoğunluklu ve isteğe bağlı sıcak tonlu atmosfer.
+- **Sonbahara giriş:** Geri sayım; yaprakların kademeli olarak devreye girmesi ve rüzgâr profili.
+- **Kışa giriş:** İlk kar geri sayımı; isteğe bağlı yağmurdan kara geçiş.
+- **Yılbaşı:** Mevcut yılbaşı geri sayımı korunur; diğer mevsim sayaçlarıyla çakışmaz.
+
+### Kişiselleştirme
+
+- Otomatik takvim, elle mevsim seçimi veya kapalı.
+- Başlangıç günü ve saatini değiştirme; bildirimleri kapatma.
+- Her mevsim için efekt yoğunluğu, opaklık, hız/rüzgâr ve renk profili.
+- Bilgisayar açılışında otomatik başlatma tercihiyle uyum.
+- 4 GB RAM cihazları için tasarruf profili ve animasyon azaltma.
+
+### Kabul ve test ölçütleri
+
+- Yerel saat dilimi, yaz saati geçişi, uyku/uyanma ve yıl değişimi doğru ele alınır.
+- Bir mevsim geçişi iki kez tetiklenmez; elle kapatılan efekt kendiliğinden yeniden açılmaz.
+- Dört mevsim için ayrı test takvimiyle başlangıç/bitiriş sınırları doğrulanır.
+- İlkbahar sabahı çiçek, sonbahar başlangıcı yaprak ve kış başlangıcı kar geçişi görsel olarak doğrulanır.
+- 4 GB RAM profiliyle CPU/RAM ölçümleri kaydedilir; efekt görünürlüğü ve masaüstü tıklanabilirliği bozulmaz.
+- Mevcut kar, yağmur, yaprak, çiçek, yılbaşı ve kartopu davranışları regresyona uğramaz.
+
 ## Sonraki aşamalar
 
 - Kardan Adam Atölyesi: kullanıcının masaüstüne kendi kardan adamını yerleştirmesi, boyutlandırması, aksesuar seçmesi ve yerleşimi duvar kâğıdı bazında saklaması. Teknik kapsam ve kabul ölçütleri: [KARDAN-ADAM-ATOLYESI.md](KARDAN-ADAM-ATOLYESI.md).
 
-- Mevsim geçişlerini kullanıcı kontrolüne bağlamak; otomatik mevsim değiştirmeyi varsayılan yapmamak.
+- Mevsim otomasyonunu yukarıdaki kabul ölçütleriyle gerçek Windows uygulamasına bağlamak; otomatik mevsim değiştirmeyi varsayılan yapmamak.
 - Kartopu/kardan adam özelliğinin Windows'taki erişilebilirliğini ve ilk kullanım açıklamasını iyileştirmek.
 - Yağmur, yaprak ve çiçek modlarına ayrı yoğunluk ve davranış profilleri eklemek; ortak fizik çekirdeğini değiştirmeden.
 - Düşük donanım profili ile varsayılan profilin aynı cihazlarda CPU/RAM karşılaştırmasını yapmak.

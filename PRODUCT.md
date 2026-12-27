@@ -2,7 +2,7 @@
 
 ## Marka
 **Kırağı**  
-Slogan: **Masaüstü Kış Deneyimi**
+Slogan: **Masaüstünüzde yaşayan mevsimler.**
 
 ## Ürün
 Kırağı; Windows, macOS ve Linux masaüstünde kar, yağmur, sonbahar yaprakları ve ilkbahar çiçekleri sunan yerel bir masaüstü atmosfer uygulamasıdır. Kar taneleri ekran boyunca süzülür, desteklenen yüzeylerde birikir, imleç hareketiyle dağılır ve ayarlara göre erir.
@@ -23,6 +23,18 @@ Bu depo, Mykhailo Bezruchko tarafından geliştirilen Snowhush projesinin toplul
 - Yeni yıl ağacı, mevsimsel havai fişekler ve yılbaşı gecesi son 10 saniye geri sayımı.
 - Kullanıcı tercihlerini saklama.
 
+## Mevsim takvimi ve otomasyon yol haritası
+
+Mevcut kaynakta kar, yağmur, yaprak ve kiraz çiçeği efekt aileleri bulunur. Ancak efektlerin takvimle otomatik ve yumuşak geçiş yapması, mevsim geri sayımları ve kullanıcının seçtiği saatlerde devreye girmesi henüz tamamlanmış masaüstü özellikleri değildir.
+
+- Kış: kar yağışı, birikme ve erime.
+- İlkbahar: mevsim başlangıcında sabah saatinde çiçek yapraklarının açılması; geçiş öncesi geri sayım.
+- Yaz: sade, düşük yoğunluklu sıcak mevsim atmosferi.
+- Sonbahar: mevsim başlangıcında yaprakların devreye girmesi; geçiş öncesi geri sayım.
+- Kışa dönüş: yağmurdan kara geçiş ve ilk kar geri sayımı.
+
+Geçişler varsayılan olarak isteğe bağlı olacak; otomatik, elle seçilen ve tamamen kapalı modlar desteklenecek. Web sayfasındaki sayaç yalnızca takvim önizlemesidir; masaüstü uygulamasının tamamlanmış bir özelliği olarak değerlendirilmemelidir.
+
 ## Geliştirme sırası
 1. Marka, simge, tepsi menüsü ve ürün dili.
 2. Türkçe menüler, ayarlar, bildirimler ve kurulum metinleri.
@@ -30,7 +42,8 @@ Bu depo, Mykhailo Bezruchko tarafından geliştirilen Snowhush projesinin toplul
 4. Kar yoğunluğu, rüzgâr, birikme ve erime seçenekleri.
 5. Düşük RAM'li bilgisayarlarda CPU/RAM ölçümü ve optimizasyon.
 6. GitHub Actions, testler ve PR incelemesi.
-7. Kardan Adam Atölyesi ve mevsimlere özel yeni etkileşimler.
+7. Mevsim takvimi, geçiş geri sayımları ve kişisel mevsim profilleri.
+8. Kardan Adam Atölyesi ve mevsimlere özel yeni etkileşimler.
 
 ## Değişiklik sınırları
 Fizik motoruna ve pencere yakalama/izleme sistemine gelişigüzel dokunulmaz. Bu bölümler ancak ayrı teknik gerekçe, ölçüm ve regresyon test planıyla ele alınır.
