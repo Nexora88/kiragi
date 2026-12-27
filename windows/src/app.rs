@@ -75,6 +75,13 @@ const ID_OPACITY_FOLD: u32 = 221;
 const ID_WIND_FOLD: u32 = 228;
 const ID_WIND_RANDOM: u32 = 229;
 const ID_WIND_RESET: u32 = 230;
+const ID_PROFILE_ECO: u32 = 240;
+const ID_PROFILE_BALANCED: u32 = 241;
+const ID_PROFILE_LIVELY: u32 = 242;
+const ID_PROFILE_INTENSE: u32 = 243;
+const ID_WIND_CALM: u32 = 244;
+const ID_WIND_BREEZE: u32 = 245;
+const ID_WIND_POYRAZ: u32 = 246;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -483,8 +490,19 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     if !store::packaged() {
         options.push(Entry::item(ID_UPDATES, tr("updates"), false, true));
     }
+    let profiles = Entry::Submenu {
+        label: tr("profiles").to_string(),
+        entries: vec![
+            Entry::choice(ID_PROFILE_ECO, tr("profile.eco"), settings.intensity == 20 && settings.opacity == 75 && settings.wind.strength == 0 && !settings.wind_random && !settings.max_performance),
+            Entry::choice(ID_PROFILE_BALANCED, tr("profile.balanced"), settings.intensity == 45),
+            Entry::choice(ID_PROFILE_LIVELY, tr("profile.lively"), settings.intensity == 70),
+            Entry::choice(ID_PROFILE_INTENSE, tr("profile.intense"), settings.intensity == 100),
+        ],
+        shimmer: false,
+    };
     let mut entries = if sliders {
         vec![
+            profiles.clone(),
             Entry::header(tr("intensity")),
             Entry::slider(ID_SNOWFALL, settings.intensity.clamp(0, 100) / 5, INTENSITY_STEPS, &percent(settings.intensity)),
             // Opacity is set once and left, so it folds away like Accumulate, its value on the row.
@@ -505,6 +523,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         let opacities =
             OPACITY_STOPS.iter().map(|&stop| Entry::choice(ID_OPACITY + (stop - 10) / 5, &format!("{stop}%"), stop == settings.opacity)).collect();
         vec![
+            profiles,
             Entry::Submenu { label: tr("intensity").to_string(), entries: intensities, shimmer: false },
             Entry::Submenu { label: tr("opacity").to_string(), entries: opacities, shimmer: false },
         ]
@@ -684,6 +703,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_ACCUMULATE => ACCUMULATE_OPEN.set(!ACCUMULATE_OPEN.get()),
         ID_OPACITY_FOLD => OPACITY_OPEN.set(!OPACITY_OPEN.get()),
         ID_WIND_FOLD => WIND_OPEN.set(!WIND_OPEN.get()),
+        ID_PROFILE_ECO | ID_PROFILE_BALANCED | ID_PROFILE_LIVELY | ID_PROFILE_INTENSE => {
+            APP.with_borrow_mut(|app| {
+                if let Some(app) = app { apply_profile(app, chosen); }
+            });
+        }
         ID_LOGIN => {
             let status = prefs::set_opens_at_login(!login);
             log!("open at login {}: {status:?}", !login);
@@ -802,6 +826,15 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     settings.intensity = 5 * (id - ID_SNOWFALL);
                     Command::Intensity(settings.intensity as f32 / 100.0)
                 }
+                ID_WIND_CALM | ID_WIND_BREEZE | ID_WIND_POYRAZ => {
+                    settings.wind = match chosen {
+                        ID_WIND_BREEZE => Wind::new(20, 45),
+                        ID_WIND_POYRAZ => Wind::new(45, 45),
+                        _ => Wind::CALM,
+                    };
+                    settings.wind_random = false;
+                    Command::Wind { wind: settings.wind, random: false }
+                }
                 ID_WIND_RANDOM => {
                     settings.wind_random = !settings.wind_random;
                     Command::Wind { wind: settings.wind, random: settings.wind_random }
@@ -828,6 +861,28 @@ fn choose(window: HWND, chosen: u32, login: bool) {
             send(app, command);
         }),
     }
+}
+
+fn apply_profile(app: &mut App, profile: u32) {
+    let settings = &mut app.settings;
+    match profile {
+        ID_PROFILE_ECO => {
+            settings.intensity = 20;
+            settings.opacity = 75;
+            settings.wind = Wind::CALM;
+            settings.wind_random = false;
+            settings.max_performance = false;
+        }
+        ID_PROFILE_BALANCED => settings.intensity = 45,
+        ID_PROFILE_LIVELY => settings.intensity = 70,
+        ID_PROFILE_INTENSE => settings.intensity = 100,
+        _ => return,
+    }
+    settings.save();
+    send(app, Command::Intensity(settings.intensity as f32 / 100.0));
+    send(app, Command::FallingOpacity(settings.opacity as f32 / 100.0));
+    send(app, Command::Wind { wind: settings.wind, random: settings.wind_random });
+    send(app, Command::Performance(settings.max_performance));
 }
 
 fn switch_modes(app: &App) {
