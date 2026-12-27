@@ -6,15 +6,16 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 
 ### Kullanıcı kontrolü ve gizlilik
 - Özellik varsayılan olarak kapalıdır.
-- Kullanıcı şehir aramasıyla bir şehir seçebilir; kesin GPS/konum izni zorunlu tutulmaz.
-- İstenirse ayrıca Windows konum izniyle yaklaşık koordinat kullanılabilir. İzin verilmezse elle seçilen şehir kullanılır.
+- Birincil yöntem: kullanıcı özelliği açtığında Windows'un konum izni üzerinden otomatik yaklaşık konum alınır; kullanıcıdan şehir seçmesi istenmez.
+- İlk kullanımda işletim sistemi izin penceresi gösterilir. İzin reddedilirse veya konum servisi kapalıysa özellik açıkça devre dışı kalır; kullanıcı isterse manuel şehir/konum yedeği seçebilir.
+- Kesin GPS zorunlu değildir: mümkün olduğunda yaklaşık koordinat kullanılır. Kullanıcı istediği an izni geri çekebilir ve otomatik konumu kapatabilir.
 - Koordinatlar ve hava verisi reklam/analitik amacıyla gönderilmez; mümkünse yalnızca yerel ayarlarda tutulur.
 - Hava verisi sağlayıcısı, istek sıklığı ve gizlilik bağlantısı ayarlar ekranında açıkça gösterilir.
 - Çevrimdışı kalındığında son veri kısa süre gösterilebilir; eski veri yeniymiş gibi uygulanmaz.
 
 ### Veri kaynağı ve eşitleme
 - İlk adaptör için API anahtarı gerektirmeyen Open-Meteo değerlendirilir; üretim entegrasyonundan önce güncel kullanım koşulları ve atıf gereksinimleri doğrulanmalıdır.
-- Konum seçimi kullanıcı etkileşimiyle yapılır; hava durumu yaklaşık 30 dakikada bir yenilenir.
+- Otomatik konum yalnızca açık kullanıcı izniyle ve özellik etkinleştirildiğinde okunur; hava durumu yaklaşık 30 dakikada bir yenilenir. Konum tek seferlik başlangıçta alınır; konum değişikliği gerekiyorsa işletim sistemi konum servisi kontrollü biçimde yeniden sorgulanır.
 - İstekler zaman aşımı, yeniden deneme aralığı ve hata durumunda geri çekilme ile sınırlandırılır.
 - Ağ isteği çizim döngüsünde veya ana UI thread'inde çalışmaz.
 - Gözlem zaman damgası ve yaş sınırı doğrulanır; gelecek zamanlı veya eski gözlem efektleri değiştiremez.
@@ -32,7 +33,7 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 - Açılışta kısa ve sakin bir “Şehrin havası masaüstünde” kartı: şehir, sıcaklık, hava ikonu ve son güncelleme.
 - Kart kalıcı bir pencere veya reklam gibi davranmaz; tepsi menüsünden açılıp kapatılır.
 - Yağmur/kar değişimi sert kesme yerine birkaç saniyelik yumuşak geçiştir.
-- Hava durumu izni verilmediyse demo/sahte canlı veri gösterilmez; kullanıcıdan şehir seçmesi istenir.
+- Konum izni verilmediyse demo/sahte canlı veri gösterilmez; otomatik senkronizasyon başlamaz ve kullanıcıya izin/manuel yedek seçenekleri açıklanır.
 
 ## 3. Fareyle kar temizleme
 
@@ -60,7 +61,7 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 
 - Politika birim testleri: WMO kar/yağmur kodları, kuru hava davranışı, rüzgâr sınırları, yön normalizasyonu, eski/gelecek gözlem reddi.
 - Ağ adaptörü: zaman aşımı, çevrimdışı, geçersiz JSON, HTTP hata kodu, sağlayıcı limitleri ve tekrar deneme.
-- Gizlilik: izin verilmeden kesin konum çağrısı yapılmaması; konum kapatıldığında kayıtların temizlenmesi.
+- Gizlilik: izin verilmeden konum API'si çağrılmaması; izin geri çekildiğinde koordinat önbelleğinin temizlenmesi; ağ isteğine yalnızca gerekli yaklaşık koordinatların gönderilmesi.
 - UI: Elle/Hava durumuna göre/Kapalı durumlarının yeniden başlatmada korunması ve manuel override'ın otomatikçe ezilmemesi.
 - Görsel: kar/yağmur geçişi, fareyle kar temizleme, çoklu monitör ve yüksek DPI.
 - Performans: 4 GB RAM hedef profili, boşta CPU, ağ istek sayısı, uyku/uyanma ve pil tasarrufu.
@@ -69,7 +70,7 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 ## Uygulama sırası
 
 1. Saf hava-politikası çekirdeği ve birim testleri. (Bu PR)
-2. Kullanıcı şehir seçimi ve Open-Meteo adaptörü; sahte veri olmadan entegrasyon testleri.
+2. Windows konum izniyle otomatik yaklaşık konum adaptörü ve Open-Meteo istemcisi; izin reddi/konum servisi kapalı senaryoları için manuel yedek ve sahte veri olmadan entegrasyon testleri.
 3. Tepsi menüsünde Elle / Hava durumu / Kapalı ve şehir/son güncelleme görünümü.
 4. Fareyle kar temizleme etkileşimi.
 5. Mola modu ve Türkiye özel gün temaları.
