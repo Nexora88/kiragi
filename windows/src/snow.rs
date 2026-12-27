@@ -360,6 +360,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::SmartPause(on) => {
                     smart_pause_enabled = on;
+                    tracker::watch_shell_activity(on);
                     log!("smart full-screen pause: {on}");
                 }
             }
