@@ -888,6 +888,7 @@ fn message(window: HWND, text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESU
 
 /// A notification from the tray icon.
 fn notify(window: HWND, title: &str, text: &str) {
+    let title = format!("Kırağı — {title}");
     let mut data = NOTIFYICONDATAW {
         cbSize: size_of::<NOTIFYICONDATAW>() as u32,
         hWnd: window,
