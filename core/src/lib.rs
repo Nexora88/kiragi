@@ -12,6 +12,7 @@ pub mod simulation;
 pub mod snowman;
 pub mod text;
 pub mod version;
+pub mod weather;
 pub mod wallpaper;
 pub mod wind;
 
