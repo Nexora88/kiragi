@@ -11,10 +11,10 @@ use windows::core::{PCWSTR, w};
 
 use snowhush_core::version::{field, newer};
 
-const REPOSITORY: &str = "mbezruchko/Snowhush";
+const REPOSITORY: &str = "Nexora88/kis-ruhu";
 const INSTALLER: &str = "Snowhush-Setup.exe";
 /// Where updates come from: Windows blocks the unsigned installer, while the Store signs its package.
-pub const STORE: &str = "https://apps.microsoft.com/detail/9P00NQMGBKGP";
+pub const STORE: &str = "https://github.com/Nexora88/kis-ruhu/releases/latest";
 
 /// A release newer than this build that carries an installer for Windows.
 pub struct Release {
@@ -55,7 +55,7 @@ fn fetch(path: &str) -> Result<String, String> {
     let failed = |what: &str| format!("{what} failed: {}", windows::core::Error::from_thread().message());
     let path: Vec<u16> = path.encode_utf16().chain([0]).collect();
     unsafe {
-        let session = Handle(WinHttpOpen(w!("Snowhush"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0));
+        let session = Handle(WinHttpOpen(w!("Kırağı"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0));
         if session.0.is_null() {
             return Err(failed("Opening a connection"));
         }
