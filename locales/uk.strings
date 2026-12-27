@@ -95,3 +95,16 @@
 "fight.hint" = "⌘+клік по шпалерах — кинути сніжку";
 "fight.hint.ctrl" = "Ctrl+клік по шпалерах — кинути сніжку";
 "fight.hint.snowman" = "Клік по сніговику — кинути в нього сніжку";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "НА РОБОЧОМУ СТОЛІ\nЙДЕ СНІГ.";
+"profiles" = "Профілі інтенсивності";
+"profile.eco" = "Економний · 4 ГБ ОЗП";
+"profile.balanced" = "Збалансований · 45%";
+"profile.lively" = "Жвавий · 70%";
+"profile.intense" = "Інтенсивний · 100%";
+"wind.presets" = "Режими вітру";
+"wind.calm" = "Штиль";
+"wind.breeze" = "Бриз";
+"wind.poyraz" = "Пойраз";
+"performance.report" = "Відкрити звіт про продуктивність";
