@@ -13,6 +13,7 @@ pub mod snowman;
 pub mod text;
 pub mod version;
 pub mod wallpaper;
+pub mod weather;
 pub mod wind;
 
 #[cfg(test)]
