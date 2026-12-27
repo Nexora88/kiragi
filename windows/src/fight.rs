@@ -43,7 +43,9 @@ fn settings() -> (Option<String>, bool) {
     if let Ok(own) = std::env::var("SNOWHUSH_RELAY") {
         return (Some(own), true);
     }
-    let said = wallpaper::download("raw.githubusercontent.com", "/Nexora88/kis-ruhu/main/site/relay.json").ok().and_then(|body| serde_json::from_slice::<serde_json::Value>(&body).ok());
+    let said = wallpaper::download("raw.githubusercontent.com", "/Nexora88/kis-ruhu/main/site/relay.json")
+        .ok()
+        .and_then(|body| serde_json::from_slice::<serde_json::Value>(&body).ok());
     let relay = said.as_ref().and_then(|said| said["relay"].as_str()).filter(|relay| relay.starts_with("https://")).map(str::to_string);
     let online = said.as_ref().and_then(|said| said["online"].as_bool()).unwrap_or(true);
     (relay, online)

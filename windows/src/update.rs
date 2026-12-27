@@ -12,7 +12,7 @@ use windows::core::{PCWSTR, w};
 use snowhush_core::version::{field, newer};
 
 const REPOSITORY: &str = "Nexora88/kis-ruhu";
-const INSTALLER: &str = "Snowhush-Setup.exe";
+const INSTALLER: &str = "Kiragi-Windows-x64-Kurulum.exe";
 /// Opens this fork's releases page when a newer Windows installer is available.
 pub const STORE: &str = "https://github.com/Nexora88/kis-ruhu/releases/latest";
 
@@ -23,7 +23,12 @@ pub struct Release {
 
 /// Asks GitHub for the latest release. Releases with nothing for Windows don't count as updates.
 pub fn check() -> Result<Option<Release>, String> {
-    let body = fetch(&format!("/repos/{REPOSITORY}/releases/latest"))?;
+    let body = match fetch(&format!("/repos/{REPOSITORY}/releases/latest")) {
+        Ok(body) => body,
+        // A fork with no published release yet is up to date, not a failed network request.
+        Err(error) if error == "GitHub beklenmeyen bir HTTP yanıtı verdi: 404" => return Ok(None),
+        Err(error) => return Err(error),
+    };
     let tag = field(&body, "tag_name").ok_or("Son sürümün etiket bilgisi bulunamadı")?;
     let version = tag.trim_start_matches('v');
     if !body.contains(&format!("\"{INSTALLER}\"")) || !newer(version, env!("CARGO_PKG_VERSION")) {
@@ -99,7 +104,8 @@ fn fetch(path: &str) -> Result<String, String> {
         let mut buffer = vec![0u8; 16 * 1024];
         loop {
             let mut read = 0u32;
-            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read).map_err(|_| "Güncelleme verisi okunamadı".to_string())?;
+            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read)
+                .map_err(|_| "Güncelleme verisi okunamadı".to_string())?;
             if read == 0 {
                 break;
             }

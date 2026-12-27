@@ -95,3 +95,16 @@
 "fight.hint" = "⌘-Klick aufs Hintergrundbild wirft einen Schneeball";
 "fight.hint.ctrl" = "Strg-Klick aufs Hintergrundbild wirft einen Schneeball";
 "fight.hint.snowman" = "Klick auf einen Schneemann wirft einen Schneeball nach ihm";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "ES SCHNEIT\nAUF DEINEM DESKTOP.";
+"profiles" = "Intensitätsprofile";
+"profile.eco" = "Ressourcenschonend · 4 GB RAM";
+"profile.balanced" = "Ausgewogen · 45%";
+"profile.lively" = "Lebhaft · 70%";
+"profile.intense" = "Intensiv · 100%";
+"wind.presets" = "Windvorgaben";
+"wind.calm" = "Windstill";
+"wind.breeze" = "Brise";
+"wind.poyraz" = "Poyraz";
+"performance.report" = "Leistungsbericht öffnen";

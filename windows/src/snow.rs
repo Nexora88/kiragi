@@ -363,7 +363,11 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 if let Some(cpu) = sample.cpu_percent {
                     log!("performance: CPU {:.1}%, working set {:.1} MiB, private memory {:.1} MiB", cpu, sample.working_set_mb, sample.private_mb);
                 } else {
-                    log!("performance: CPU baseline captured, working set {:.1} MiB, private memory {:.1} MiB", sample.working_set_mb, sample.private_mb);
+                    log!(
+                        "performance: CPU baseline captured, working set {:.1} MiB, private memory {:.1} MiB",
+                        sample.working_set_mb,
+                        sample.private_mb
+                    );
                 }
             }
         }

@@ -414,7 +414,9 @@ private func sines(_ angles: SIMD4<Float>) -> SIMD4<Float> {
     let over = halves - 2 * (halves * 0.5).rounded(.down)
     let q = x * x
     let high = q * (q * (q * 2.7557319e-6 - 1.9841270e-4) + 8.3333333e-3)
-    return x * (1 + q * (high - 0.16666667)) * (1 - 2 * over)
+    let correction: SIMD4<Float> = SIMD4<Float>(repeating: 1) + q * (high - SIMD4<Float>(repeating: 0.16666667))
+    let parity: SIMD4<Float> = SIMD4<Float>(repeating: 1) - 2 * over
+    return (x * correction) * parity
 }
 
 private struct RandomSource {
@@ -1025,7 +1027,10 @@ final class SnowSimulation {
             count += 1
             if !drop.hanging {
                 let speed = simd_length(sprite.velocity)
-                let reach = max(sprite.size, 1.5) * 1.1 + min(speed * 0.08, sprite.size * 0.9) + speed * 0.024 + 1
+                let baseReach: Float = max(sprite.size, 1.5) * 1.1
+                let driftReach: Float = min(speed * 0.08, sprite.size * 0.9)
+                let streakReach: Float = speed * 0.024
+                let reach: Float = ((baseReach + driftReach) + streakReach) + 1
                 let bounds = SIMD4(lowHalf: sprite.position - reach, highHalf: sprite.position + reach)
                 glassReach = glassReach.map { SIMD4(lowHalf: simd_min($0.lowHalf, bounds.lowHalf), highHalf: simd_max($0.highHalf, bounds.highHalf)) } ?? bounds
             }

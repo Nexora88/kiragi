@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   core:
@@ -16,7 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt
       - name: Kırağı branding and compatibility checks
         run: python scripts/check-branding.py
       - name: Formatting
@@ -32,7 +35,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
       - name: Build the Kırağı installer
         shell: pwsh
@@ -62,7 +67,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
       - run: cargo build --locked --release --manifest-path linux/Cargo.toml
       - run: linux/packaging/package.sh linux/target/release/snowhush dist
@@ -72,14 +79,21 @@ jobs:
           path: dist
 
   mac:
-    name: Mac app
+    name: Mac app (universal)
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      # The rooms of snowball fights, which the app links: build.sh makes it for both architectures, this for the runner's.
-      - run: |
-          cargo build --locked --release --manifest-path net/Cargo.toml
-          mkdir -p build/net
-          cp net/target/release/libsnowhush_net.a build/net/
-      - run: swift build -c release
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      # Build the actual distributable app, not just a partial Swift target. This validates
+      # both CPU architectures, the bundled Core ML model, Sparkle framework and app signing.
+      - name: Build universal Kırağı app
+        run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kiragi-macos-universal-app
+          path: build/Snowhush.app
+          if-no-files-found: error

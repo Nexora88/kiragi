@@ -37,13 +37,7 @@ struct MemoryCountersEx {
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetCurrentProcess() -> *mut c_void;
-    fn GetProcessTimes(
-        process: *mut c_void,
-        creation: *mut FileTime,
-        exit: *mut FileTime,
-        kernel: *mut FileTime,
-        user: *mut FileTime,
-    ) -> i32;
+    fn GetProcessTimes(process: *mut c_void, creation: *mut FileTime, exit: *mut FileTime, kernel: *mut FileTime, user: *mut FileTime) -> i32;
 }
 
 #[link(name = "psapi")]
@@ -94,10 +88,6 @@ impl Monitor {
         self.previous_cpu = Some((cpu_ticks, now));
 
         const MIB: f32 = 1024.0 * 1024.0;
-        Some(Sample {
-            cpu_percent,
-            working_set_mb: memory.working_set_size as f32 / MIB,
-            private_mb: memory.private_usage as f32 / MIB,
-        })
+        Some(Sample { cpu_percent, working_set_mb: memory.working_set_size as f32 / MIB, private_mb: memory.private_usage as f32 / MIB })
     }
 }

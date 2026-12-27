@@ -70,10 +70,10 @@ fn version_info(version: &str, description: &str, filename: &str) -> Vec<u8> {
         fixed.extend((value as u32).to_le_bytes());
     }
     let strings = [
-        ("CompanyName", "Mykhailo Bezruchko"),
+        ("CompanyName", "Nexora88"),
         ("FileDescription", description),
         ("FileVersion", version),
-        ("InternalName", "Snowhush"),
+        ("InternalName", "Kiragi"),
         ("LegalCopyright", "© 2026 Mykhailo Bezruchko"),
         ("OriginalFilename", filename),
         ("ProductName", "Kırağı"),
@@ -113,7 +113,7 @@ fn manifest(version: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="Snowhush" version="{}"/>
+  <assemblyIdentity type="win32" name="Nexora88.Kiragi" version="{}"/>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <supportedOS Id="{{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}}"/>

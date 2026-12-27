@@ -95,3 +95,16 @@
 "fight.hint" = "⌘+clique no papel de parede para atirar uma bola de neve";
 "fight.hint.ctrl" = "Ctrl+clique no papel de parede para atirar uma bola de neve";
 "fight.hint.snowman" = "Clique num boneco de neve para lhe atirar uma bola de neve";
+
+/* Kırağı intensity profiles, wind presets, and welcome card. */
+"welcome.title" = "ESTÁ A NEVAR\nNO TEU AMBIENTE DE TRABALHO.";
+"profiles" = "Perfis de intensidade";
+"profile.eco" = "Poucos recursos · 4 GB de RAM";
+"profile.balanced" = "Equilibrado · 45%";
+"profile.lively" = "Vivo · 70%";
+"profile.intense" = "Intenso · 100%";
+"wind.presets" = "Predefinições de vento";
+"wind.calm" = "Calmo";
+"wind.breeze" = "Brisa";
+"wind.poyraz" = "Poyraz";
+"performance.report" = "Abrir relatório de desempenho";
