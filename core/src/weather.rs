@@ -32,20 +32,14 @@ pub fn recommended_mode(weather_code: u16, precipitation_mm: f32) -> Option<Mode
     if matches!(weather_code, 71..=77 | 85..=86) {
         return Some(Mode::Snow);
     }
-    if matches!(weather_code, 51..=67 | 80..=82 | 95..=99)
-        || (precipitation_mm.is_finite() && precipitation_mm >= 0.2)
-    {
+    if matches!(weather_code, 51..=67 | 80..=82 | 95..=99) || (precipitation_mm.is_finite() && precipitation_mm >= 0.2) {
         return Some(Mode::Rain);
     }
     None
 }
 
 pub fn effect(observation: Observation) -> Effect {
-    let speed = if observation.wind_speed_mps.is_finite() {
-        observation.wind_speed_mps.clamp(0.0, 15.0)
-    } else {
-        0.0
-    };
+    let speed = if observation.wind_speed_mps.is_finite() { observation.wind_speed_mps.clamp(0.0, 15.0) } else { 0.0 };
     let strength = ((speed / 15.0) * 100.0).round() as u32;
     Effect {
         mode: recommended_mode(observation.weather_code, observation.precipitation_mm),
