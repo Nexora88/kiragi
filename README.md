@@ -8,6 +8,8 @@
 
 ## Kırağı nedir?
 
+Bu depo, Nexora88 tarafından sürdürülen Kırağı projesinin ana geliştirme alanıdır. README logosu, paylaşılan Kırağı kurumsal görseline göre yenilendi.
+
 Kırağı, masaüstünüzün üzerinde çalışan yerel bir mevsim ve atmosfer uygulamasıdır. Ekranınızda süzülen kar taneleri desteklenen pencere kenarlarında birikir; imlecinizle dağıtabilir, rüzgârı değiştirebilir ve birikimin zamanla erimesini sağlayabilirsiniz. Mevsim modlarıyla yağmura, sonbahar yapraklarına veya ilkbahar kiraz çiçeklerine geçebilirsiniz.
 
 Bu depo Kırağı'nın geliştirme merkezidir. Ürün kimliği, Türkçe deneyim, ayarlar, Windows uyumluluğu, performans çalışmaları ve dokümantasyon burada yürütülür.
@@ -18,6 +20,7 @@ Bu depo Kırağı'nın geliştirme merkezidir. Ürün kimliği, Türkçe deneyim
 - **Yağmur:** Yağış, sıçrama ve desteklenen yüzeylerde cam damlaları.
 - **Sonbahar:** Dönerek düşen, biriken ve etkileşimle dağılan yapraklar.
 - **İlkbahar:** Işıkta parlayan kiraz çiçeği yaprakları.
+- **Yılbaşı:** Özel çam ağacı, hediyeler ve havai fişekler; yerel saate göre gece yarısından önceki son 10 saniyede geri sayım.
 - **Derin etkileşim:** Desteklenen platformlarda masaüstü duvar kâğıdının derinliğine uyumlu efektler ve kardan adamlar.
 - **Kartopu savaşı:** Derin etkileşim açıkken kardan adamlara kartopu atma ve arkadaşlarla çevrim içi oda oluşturma.
 
@@ -35,7 +38,7 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Bir öze
 6. **Mevsimsel etkileşim:** Kardan adam oluşturma, kartopu ve mevsimlere özgü küçük masaüstü etkileşimleri.
 7. **Kalıcı ayarlar:** Kullanıcı tercihlerinin uygulama yeniden başlatıldığında korunması.
 
-Ayrıntılı plan: [Kırağı ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
+Ayrıntılı ürün bilgileri ve mevcut özelliklerin durumu: [Kırağı ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
 
 ## Platformlar
 
