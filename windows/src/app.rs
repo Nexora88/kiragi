@@ -82,6 +82,7 @@ const ID_PROFILE_INTENSE: u32 = 243;
 const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
+const ID_PERF_LOG: u32 = 247;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -483,6 +484,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_TASKBAR, tr("taskbar"), settings.behind_taskbar, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
+        Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
@@ -713,6 +715,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_QUIT => quit(window),
         ID_UPDATES => check_for_updates(window, true),
         ID_SPONSOR => update::open(SPONSORS),
+        ID_PERF_LOG => {
+            if let Some(path) = crate::log::path() {
+                let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
+            }
+        }
         ID_CLEAR => APP.with_borrow(|app| {
             if let Some(app) = app {
                 send(app, Command::ClearSnow(!prefs::animations_enabled()));
