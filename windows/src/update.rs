@@ -23,7 +23,12 @@ pub struct Release {
 
 /// Asks GitHub for the latest release. Releases with nothing for Windows don't count as updates.
 pub fn check() -> Result<Option<Release>, String> {
-    let body = fetch(&format!("/repos/{REPOSITORY}/releases/latest"))?;
+    let body = match fetch(&format!("/repos/{REPOSITORY}/releases/latest")) {
+        Ok(body) => body,
+        // A fork with no published release yet is up to date, not a failed network request.
+        Err(error) if error == "GitHub beklenmeyen bir HTTP yanıtı verdi: 404" => return Ok(None),
+        Err(error) => return Err(error),
+    };
     let tag = field(&body, "tag_name").ok_or("Son sürümün etiket bilgisi bulunamadı")?;
     let version = tag.trim_start_matches('v');
     if !body.contains(&format!("\"{INSTALLER}\"")) || !newer(version, env!("CARGO_PKG_VERSION")) {
