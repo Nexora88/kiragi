@@ -9,7 +9,7 @@ Kırağı, masaüstünde çalışan mevsimsel bir atmosfer ve etkileşim uygulam
 - Yağmurun pencere camında damla ve akış oluşturması.
 - Kar/yaprak birikmesi ve erime.
 - Rüzgâr alanı, rastgele rüzgâr ve yön kontrolü.
-- Duvar kâğıdının derinliğinde kardan adamlar ve kartopu savaşı.
+- Duvar kâğıdının derinliğinde dolaşan kardan adam karakterleri ve kartopu savaşı. Oyuncu duvar kâğıdına Ctrl ile tıklayarak kartopu atabilir; arkadaş davetiyle çevrim içi odaya katılabilir.
 - Arkadaş daveti, çevrim içi odaya katılma ve kartopu atma.
 
 Bu özellikler yeni çizgi film animasyonlarıyla taklit edilmeyecek; mevcut simülasyon ve çizim sistemleri korunarak menü, profil ve kullanım deneyimi geliştirilecektir.
@@ -37,7 +37,7 @@ Ayrıntılı rüzgâr alanı ve rastgele rüzgâr seçeneği de kullanılmaya de
 
 Windows uygulaması süreç CPU kullanımını, çalışma kümesini (working set) ve özel bellek kullanımını 60 saniyede bir ölçerek mevcut uygulama günlüğüne yazar. İlk örnek CPU karşılaştırma tabanını oluşturur. Ölçüm render karesi başına yapılmaz.
 
-Bu telemetri henüz cihazlar arası benchmark değildir; gerçek Windows 10/11 ve 4 GB RAM testleriyle ölçüm sonuçları ayrıca kaydedilmelidir.
+Ölçümler uygulama günlüğüne yazılır: `%LOCALAPPDATA%\\Snowhush\\snowhush.log`. Tepsi menüsündeki **Performans raporunu aç** komutu bu günlüğü Not Defteri'nde açar. Bu telemetri henüz cihazlar arası benchmark değildir; gerçek Windows 10/11 ve 4 GB RAM testleriyle ölçüm sonuçları ayrıca kaydedilmelidir.
 
 ## Ayarların saklanması
 
