@@ -14,6 +14,8 @@ linux_tray = read("linux/src/tray.rs")
 linux_desktop = read("linux/packaging/snowhush.desktop")
 linux_prefs = read("linux/src/prefs.rs")
 mac_app = read("Sources/Snowhush/AppDelegate.swift")
+metrics = read("windows/src/metrics.rs")
+snow = read("windows/src/snow.rs")
 en = read("locales/en.strings")
 tr = read("locales/tr.strings")
 import re
@@ -40,6 +42,14 @@ checks = {
     "Linux desktop entry uses Kırağı": "Name=Kırağı" in linux_desktop,
     "Linux autostart entry uses Kırağı": "Name=Kırağı" in linux_prefs,
     "macOS status icon accessibility name uses Kırağı": 'accessibilityDescription: "Kırağı"' in mac_app,
+    "Windows offers saved effect profiles": all(key in app for key in ["profile.eco", "profile.balanced", "profile.lively", "profile.intense"]),
+    "Performance report is accessible from the tray menu": "ID_PERF_LOG" in app and "performance.report" in app and "notepad.exe" in app,
+    "Performance report label exists in both supported product locales": "performance.report" in en and "performance.report" in tr,
+    "Windows offers named wind presets": all(key in app for key in ["wind.calm", "wind.breeze", "wind.poyraz"]),
+    "Low-resource profile disables always-on max performance": "settings.max_performance = false;" in app,
+    "Profile selections persist to existing settings storage": "settings.save();" in app and "write(w!(\"intensity\"), self.intensity);" in read("windows/src/prefs.rs"),
+    "Process CPU and memory telemetry is sampled": "GetProcessTimes" in metrics and "GetProcessMemoryInfo" in metrics and "performance.sample()" in snow,
+    "Telemetry is not sampled in the render frame loop": "performance_at = now + clock.frequency * 60;" in snow,
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
 }
 

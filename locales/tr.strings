@@ -94,3 +94,13 @@
 "fight.hint" = "Duvar kâğıdına ⌘ tuşuyla tıklayarak kartopu fırlat";
 "fight.hint.ctrl" = "Duvar kâğıdına Ctrl tuşuyla tıklayarak kartopu fırlat";
 "fight.hint.snowman" = "Kardan adama tıklayarak ona kartopu fırlat";
+"profiles" = "Yoğunluk profilleri";
+"profile.eco" = "Tasarruf · 4 GB RAM";
+"profile.balanced" = "Dengeli · %45";
+"profile.lively" = "Canlı · %70";
+"profile.intense" = "Yoğun · %100";
+"wind.presets" = "Rüzgâr profilleri";
+"wind.calm" = "Durgun";
+"wind.breeze" = "Esinti";
+"wind.poyraz" = "Poyraz";
+"performance.report" = "Performans raporunu aç";
