@@ -8,6 +8,7 @@ mod fonts;
 mod halloween;
 mod light;
 mod log;
+mod metrics;
 mod menu;
 mod new_year;
 mod picture;
