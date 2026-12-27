@@ -15,6 +15,28 @@ permissions:
   contents: write
 
 jobs:
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Kırağı
+        run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $env:SNOWHUSH_APP = "$PWD/windows/target/release/Snowhush.exe"
+          cargo build --locked --release --bin Snowhush-Setup --features setup --manifest-path windows/Cargo.toml
+      - name: Attach installer to this fork's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$env:TAG" windows/target/release/Snowhush-Setup.exe --repo ${{ github.repository }} --clobber
+
   linux:
     name: Linux packages
     # An older glibc than ubuntu-latest has, so the app runs on older distributions too.
