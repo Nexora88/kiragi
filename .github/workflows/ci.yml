@@ -16,7 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - name: Kırağı branding and compatibility checks
         run: python scripts/check-branding.py
       - name: Formatting
@@ -32,7 +34,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - run: cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
       - name: Build the Kırağı installer
         shell: pwsh
@@ -62,7 +66,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       - run: sudo apt-get update -q && sudo apt-get install -y -q libwayland-dev rpm file
       - run: cargo build --locked --release --manifest-path linux/Cargo.toml
       - run: linux/packaging/package.sh linux/target/release/snowhush dist
@@ -76,7 +82,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
       # The rooms of snowball fights, which the app links: build.sh makes it for both architectures, this for the runner's.
       - run: |
           cargo build --locked --release --manifest-path net/Cargo.toml
