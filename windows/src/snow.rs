@@ -84,6 +84,8 @@ pub enum Command {
     Active(bool),
     /// User-requested focus/break pause, independent of system lock and power state.
     Pause(bool),
+    /// Pause while Windows reports a full-screen, 3D or presentation activity.
+    SmartPause(bool),
     Scatter(Vec<Piece>),
     /// Starts the snowfall held back for the welcome window.
     ReleaseSnowfall,
@@ -152,6 +154,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let mut active = true;
     let mut system_active = true;
     let mut paused = false;
+    let mut smart_pause_enabled = false;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -353,14 +356,22 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::Pause(on) => {
                     paused = on;
-                    let should_run = system_active && !paused;
-                    if should_run && !active {
-                        screens.iter_mut().for_each(Screen::resume);
-                    }
-                    active = should_run;
-                    log!("focus pause: {on}, rendering active: {active}");
+                    log!("focus pause: {on}");
+                }
+                Command::SmartPause(on) => {
+                    smart_pause_enabled = on;
+                    log!("smart full-screen pause: {on}");
                 }
             }
+        }
+
+        let should_run = system_active && !paused && !(smart_pause_enabled && tracker::shell_busy());
+        if should_run != active {
+            if should_run {
+                screens.iter_mut().for_each(Screen::resume);
+            }
+            active = should_run;
+            log!("rendering active: {active}");
         }
 
         let mut message = MSG::default();
@@ -673,7 +684,10 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
 
         let due = match recover_at {
             Some(at) => Some(at.min(chores_at)),
-            None => screens.iter().map(|screen| screen.next_due).min().filter(|_| active),
+            None if active => screens.iter().map(|screen| screen.next_due).min(),
+            // The overlay is not rendered while paused; a low-frequency wake checks whether full-screen activity ended.
+            None if smart_pause_enabled && system_active && !paused => Some(now + clock.frequency / 4),
+            None => None,
         };
         unsafe {
             if let Some(due) = due {
