@@ -726,6 +726,10 @@ fn watch_shell() {
 }
 
 /// Keeps asking the shell only while the snow is drawn: locked or asleep, there is no full-screen app to keep out of.
+pub fn shell_busy() -> bool {
+    SHELL_BUSY.load(Ordering::Relaxed)
+}
+
 pub fn watch_shell_state(on: bool) {
     SHELL_WATCHED.store(on, Ordering::Relaxed);
     if on && let Some(watcher) = SHELL_WATCHER.get() {
