@@ -59,15 +59,15 @@ pub fn install(app: &[u8], version: &str) -> Result<PathBuf, String> {
 
     let _ = std::fs::write(folder.join("ThirdPartyNotices.txt"), NOTICES);
     if let Some(programs) = known_folder(&FOLDERID_Programs) {
-        let _ = shortcut(&exe, &programs.join("Snowhush.lnk"));
+        let _ = shortcut(&exe, &programs.join("Kırağı.lnk"));
     }
     let quoted = format!("\"{}\"", exe.display());
-    write_string(UNINSTALL, w!("DisplayName"), "Snowhush");
+    write_string(UNINSTALL, w!("DisplayName"), "Kırağı");
     write_string(UNINSTALL, w!("DisplayVersion"), version);
     write_string(UNINSTALL, w!("Publisher"), "Mykhailo Bezruchko");
     write_string(UNINSTALL, w!("DisplayIcon"), &exe.display().to_string());
     write_string(UNINSTALL, w!("InstallLocation"), &folder.display().to_string());
-    write_string(UNINSTALL, w!("URLInfoAbout"), "https://snowhush.app");
+    write_string(UNINSTALL, w!("URLInfoAbout"), "https://github.com/Nexora88/kis-ruhu");
     write_string(UNINSTALL, w!("UninstallString"), &format!("{quoted} --uninstall"));
     write_string(UNINSTALL, w!("QuietUninstallString"), &format!("{quoted} --uninstall --silent"));
     write_number(UNINSTALL, w!("NoModify"), 1);
@@ -87,7 +87,7 @@ pub fn install(app: &[u8], version: &str) -> Result<PathBuf, String> {
 pub fn uninstall() {
     close_running();
     if let Some(programs) = known_folder(&FOLDERID_Programs) {
-        let _ = std::fs::remove_file(programs.join("Snowhush.lnk"));
+        let _ = std::fs::remove_file(programs.join("Kırağı.lnk"));
     }
     if let Some(data) = known_folder(&FOLDERID_LocalAppData) {
         let _ = std::fs::remove_dir_all(data.join("Snowhush"));
