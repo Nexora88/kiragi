@@ -138,6 +138,9 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let wake = HANDLE(links.wake as _);
     let mut clock = Clock::new();
     let started = Clock::now();
+    let mut performance = crate::metrics::Monitor::new();
+    let _ = performance.sample();
+    let mut performance_at = started + clock.frequency * 60;
     // While the graphics card is lost: when to try making a new device, and how long to wait after that if it fails.
     let mut recover_at: Option<i64> = None;
     let mut backoff = clock.frequency;
@@ -354,6 +357,16 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
         }
 
         let mut now = Clock::now();
+        if now >= performance_at {
+            performance_at = now + clock.frequency * 60;
+            if let Some(sample) = performance.sample() {
+                if let Some(cpu) = sample.cpu_percent {
+                    log!("performance: CPU {:.1}%, working set {:.1} MiB, private memory {:.1} MiB", cpu, sample.working_set_mb, sample.private_mb);
+                } else {
+                    log!("performance: CPU baseline captured, working set {:.1} MiB, private memory {:.1} MiB", sample.working_set_mb, sample.private_mb);
+                }
+            }
+        }
         if DISPLAYS_CHANGED.take() {
             displays_changed_at = Some(now);
         }
