@@ -13,7 +13,7 @@ use snowhush_core::version::{field, newer};
 
 const REPOSITORY: &str = "Nexora88/kis-ruhu";
 const INSTALLER: &str = "Snowhush-Setup.exe";
-/// Where updates come from: Windows blocks the unsigned installer, while the Store signs its package.
+/// Opens this fork's releases page when a newer Windows installer is available.
 pub const STORE: &str = "https://github.com/Nexora88/kis-ruhu/releases/latest";
 
 /// A release newer than this build that carries an installer for Windows.
@@ -24,7 +24,7 @@ pub struct Release {
 /// Asks GitHub for the latest release. Releases with nothing for Windows don't count as updates.
 pub fn check() -> Result<Option<Release>, String> {
     let body = fetch(&format!("/repos/{REPOSITORY}/releases/latest"))?;
-    let tag = field(&body, "tag_name").ok_or("the latest release has no tag")?;
+    let tag = field(&body, "tag_name").ok_or("Son sürümün etiket bilgisi bulunamadı")?;
     let version = tag.trim_start_matches('v');
     if !body.contains(&format!("\"{INSTALLER}\"")) || !newer(version, env!("CARGO_PKG_VERSION")) {
         return Ok(None);
@@ -52,17 +52,17 @@ impl Drop for Handle {
 }
 
 fn fetch(path: &str) -> Result<String, String> {
-    let failed = |what: &str| format!("{what} failed: {}", windows::core::Error::from_thread().message());
+    let failed = |what: &str| format!("{what}: {}", windows::core::Error::from_thread().message());
     let path: Vec<u16> = path.encode_utf16().chain([0]).collect();
     unsafe {
         let session = Handle(WinHttpOpen(w!("Kırağı"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0));
         if session.0.is_null() {
-            return Err(failed("Opening a connection"));
+            return Err(failed("GitHub bağlantısı açılamadı"));
         }
         let _ = WinHttpSetTimeouts(session.0, 10_000, 10_000, 10_000, 10_000);
         let connection = Handle(WinHttpConnect(session.0, w!("api.github.com"), 443, 0));
         if connection.0.is_null() {
-            return Err(failed("Connecting to GitHub"));
+            return Err(failed("GitHub sunucusuna bağlanılamadı"));
         }
         let request = Handle(WinHttpOpenRequest(
             connection.0,
@@ -74,7 +74,7 @@ fn fetch(path: &str) -> Result<String, String> {
             WINHTTP_FLAG_SECURE,
         ));
         if request.0.is_null() {
-            return Err(failed("Preparing the request"));
+            return Err(failed("Güncelleme isteği hazırlanamadı"));
         }
         let headers: Vec<u16> = "Accept: application/vnd.github+json\r\n".encode_utf16().collect();
         WinHttpSendRequest(request.0, Some(&headers), None, 0, 0, 0).map_err(|error| error.message())?;
@@ -92,7 +92,7 @@ fn fetch(path: &str) -> Result<String, String> {
         )
         .map_err(|error| error.message())?;
         if status != 200 {
-            return Err(format!("GitHub answered {status}"));
+            return Err(format!("GitHub beklenmeyen bir HTTP yanıtı verdi: {status}"));
         }
 
         let mut body = Vec::new();
