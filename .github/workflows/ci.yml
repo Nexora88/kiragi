@@ -19,6 +19,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.100.1
+          components: rustfmt
       - name: Kırağı branding and compatibility checks
         run: python scripts/check-branding.py
       - name: Formatting
