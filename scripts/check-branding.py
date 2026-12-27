@@ -17,7 +17,7 @@ checks = {
     "Windows uninstall display name uses Kırağı": 'w!("DisplayName"), "Kırağı"' in install,
     "Legacy installation directory is preserved": '.join("Snowhush")' in install,
     "Legacy executable name is preserved": 'folder.join("Snowhush.exe")' in install,
-    "Legacy registry uninstall key is preserved": 'Uninstall\\Snowhush' in install,
+    "Legacy registry uninstall key is preserved": r'Uninstall\\Snowhush' in install,
     "New Start menu shortcut is Kırağı": 'programs.join("Kırağı.lnk")' in install,
     "Windows executable embeds the existing icon resource path": 'assets/Snowhush.ico' in build,
     "Windows file metadata identifies Kırağı": '("ProductName", "Kırağı")' in build,
