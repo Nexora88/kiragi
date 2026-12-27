@@ -30,7 +30,7 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 
 ## 2. İlk 3 saniyelik görsel kanca
 
-- Açılışta kısa ve sakin bir “Şehrin havası masaüstünde” kartı: şehir, sıcaklık, hava ikonu ve son güncelleme.
+- Açılışta kısa ve sakin bir “Dışarıdaki hava masaüstünde” kartı: otomatik yaklaşık konumdan çözümlenen yer adı (varsa), sıcaklık, hava ikonu ve son güncelleme.
 - Kart kalıcı bir pencere veya reklam gibi davranmaz; tepsi menüsünden açılıp kapatılır.
 - Yağmur/kar değişimi sert kesme yerine birkaç saniyelik yumuşak geçiştir.
 - Konum izni verilmediyse demo/sahte canlı veri gösterilmez; otomatik senkronizasyon başlamaz ve kullanıcıya izin/manuel yedek seçenekleri açıklanır.
@@ -42,28 +42,34 @@ Bu belge özelliklerin entegrasyon sözleşmesini tanımlar. `core/src/weather.r
 - Ekran altı birikinti miktarı sınırlandırılır; bellek büyümesi ve kalıcı performans kaybı olmaz.
 - Etkileşim kapatılabilir ve klavye/erişilebilirlik kullanımını engellemez.
 
-## 4. Türkiye'ye özel günler ve Mola modu
+## 4. Türkiye'ye özel günler
 
-- 23 Nisan: balon/çiçek temalı, isteğe bağlı kısa efekt.
-- 19 Mayıs ve 29 Ekim: kırmızı-beyaz konfeti/yaprak teması; kullanıcı isterse sessiz ve düşük yoğunluklu.
-- Takvim yerel saat dilimini kullanır; günler varsayılan olarak otomatik açılmaz, kullanıcıya önceden bildirim ve aç/kapat tercihi sunulur.
-- “Mola Ver” modu mevcut yağmur/kar efektini düşük yoğunlukta bırakır; ekranı karartma yalnızca opsiyonel ve geri alınabilir olur.
-- Ses varsayılan olarak kapalıdır; kullanıcı açıkça etkinleştirirse ses seviyesi ve sessize alma kontrolü sunulur.
+- 23 Nisan: balonlar ve çiçeklerle neşeli, kısa ve isteğe bağlı efekt.
+- 19 Mayıs ve 29 Ekim: kırmızı-beyaz renklerde zarif, düşük maliyetli efektler.
+- Takvim Windows yerel tarihini kullanır; özel gün efektleri varsayılan olarak kapalıdır, kullanıcı açıp kapatabilir.
+- Aynı anda birden fazla özel gün/normal mevsim efekti çakışmaz; özel gün bittiğinde önceki kullanıcı modu geri yüklenir.
 
-## 5. Ses tepkisi — deneysel
+## 5. Mola modu
+
+- Tepsi menüsünden tek tıkla açılır; mevcut kar/yağmur atmosferini sakin yoğunlukta sürdürür.
+- Efekt yoğunluğu ve hareket hızı düşürülür; kullanıcının seçili modu ve diğer ayarları kalıcı olarak ezilmez.
+- Tekrar tıklanınca önceki profil geri yüklenir; çıkış/uyku durumlarında da ayar tutarlılığı korunur.
+
+## 6. Ses tepkisi — deneysel
 
 - İlk sürümde Spotify/YouTube hesaplarına bağlanılmaz ve içerik/şarkı bilgisi okunmaz.
 - İleride yalnızca kullanıcının açık izniyle sistem loopback ses seviyesinden anonim RMS/beat zarfı hesaplanabilir; ses kaydı veya ağ aktarımı yapılmaz.
 - Ses algılama kapatıldığında ilgili yakalama kaynağı tamamen serbest bırakılır.
 - Erişilebilirlik, gizlilik ve düşük kaynak tüketimi testleri tamamlanmadan varsayılan özelliğe dönüşmez.
 
-## 6. Kabul testleri
+## 7. Kabul testleri
 
 - Politika birim testleri: WMO kar/yağmur kodları, kuru hava davranışı, rüzgâr sınırları, yön normalizasyonu, eski/gelecek gözlem reddi.
 - Ağ adaptörü: zaman aşımı, çevrimdışı, geçersiz JSON, HTTP hata kodu, sağlayıcı limitleri ve tekrar deneme.
 - Gizlilik: izin verilmeden konum API'si çağrılmaması; izin geri çekildiğinde koordinat önbelleğinin temizlenmesi; ağ isteğine yalnızca gerekli yaklaşık koordinatların gönderilmesi.
 - UI: Elle/Hava durumuna göre/Kapalı durumlarının yeniden başlatmada korunması ve manuel override'ın otomatikçe ezilmemesi.
-- Görsel: kar/yağmur geçişi, fareyle kar temizleme, çoklu monitör ve yüksek DPI.
+- Görsel: kar/yağmur geçişi, fareyle kar temizleme, özel gün efektlerinin doğru tarihte açılıp kapanması, çoklu monitör ve yüksek DPI.
+- Mola modu: tek tıkla açma/geri alma, önceki ayarların korunması ve düşük yoğunluk doğrulaması.
 - Performans: 4 GB RAM hedef profili, boşta CPU, ağ istek sayısı, uyku/uyanma ve pil tasarrufu.
 - Sosyal paylaşım: X için GIF/video çekiminde kullanıcı konumu, IP, hesap adı veya özel masaüstü içeriği görünmez.
 
