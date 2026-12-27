@@ -91,7 +91,7 @@ fn open() -> Result<()> {
         let window = CreateWindowExW(
             WS_EX_LAYERED | WS_EX_APPWINDOW,
             CLASS,
-            w!("Snowhush Setup"),
+            w!("Kırağı Kurulumu"),
             WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX,
             origin.x,
             origin.y,
@@ -138,10 +138,10 @@ fn words(stage: &Stage, installed: Option<&str>) -> Words {
                 }
                 Some(old) => (text::fill("setup.same", &[("old", old), ("version", VERSION)]), "setup.reinstall"),
             };
-            ("Snowhush", body, if matches!(stage, Stage::Installing) { "setup.installing" } else { button })
+            ("Kırağı", body, if matches!(stage, Stage::Installing) { "setup.installing" } else { button })
         }
         Stage::Done(..) => (tr("setup.settle"), tr("setup.done").to_string(), "setup.open"),
-        Stage::Failed(error) => ("Snowhush", text::fill("setup.failed", &[("error", error)]), "setup.retry"),
+        Stage::Failed(error) => ("Kırağı", text::fill("setup.failed", &[("error", error)]), "setup.retry"),
     };
     Words { title: title.to_uppercase(), body, button: tr(button).to_uppercase(), closable: !matches!(stage, Stage::Installing) }
 }
