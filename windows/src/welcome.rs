@@ -18,7 +18,6 @@ use crate::snow::Piece;
 const CLASS: PCWSTR = w!("SnowhushWelcome");
 const WIDTH: f32 = 440.0;
 const HEIGHT: f32 = 430.0;
-const TITLE: &str = "IT'S SNOWING\nON YOUR DESKTOP.";
 /// Spacing of the pieces that fly off.
 const CELL: f32 = 6.0;
 /// Spacing of the crumbling front: fine enough that its edge reads as a line, not as squares.
@@ -126,7 +125,7 @@ fn open() -> Result<()> {
 fn content(pressed: bool) -> Content<'static> {
     static BUTTON: OnceLock<String> = OnceLock::new();
     let button = BUTTON.get_or_init(|| tr("welcome.start").to_uppercase());
-    Content { icon: 112.0, title: TITLE, title_size: 34.0, body: tr("welcome.windows"), button, pressed, closable: false }
+    Content { icon: 112.0, title: tr("welcome.title"), title_size: 34.0, body: tr("welcome.windows"), button, pressed, closable: false }
 }
 
 unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
