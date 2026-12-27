@@ -42,17 +42,17 @@ pub fn installed_version() -> Option<String> {
 /// Puts the app in place and registers it, replacing an older copy. Returns where the app went.
 /// A running copy holds on to its file, so callers close it with `close_running` first.
 pub fn install(app: &[u8], version: &str) -> Result<PathBuf, String> {
-    let folder = known_folder(&FOLDERID_UserProgramFiles).ok_or("the programs folder isn't available")?.join("Snowhush");
-    std::fs::create_dir_all(&folder).map_err(|error| format!("couldn't create {}: {error}", folder.display()))?;
+    let folder = known_folder(&FOLDERID_UserProgramFiles).ok_or("Kullanıcının programlar klasörü bulunamadı")?.join("Snowhush");
+    std::fs::create_dir_all(&folder).map_err(|error| format!("{} klasörü oluşturulamadı: {error}", folder.display()))?;
     let exe = folder.join("Snowhush.exe");
     let staged = folder.join("Snowhush.exe.new");
-    std::fs::write(&staged, app).map_err(|error| format!("couldn't write {}: {error}", staged.display()))?;
+    std::fs::write(&staged, app).map_err(|error| format!("{} dosyası yazılamadı: {error}", staged.display()))?;
     // A copy that was just asked to quit may hold on to its file for a moment longer.
     let started = Instant::now();
     while let Err(error) = std::fs::rename(&staged, &exe) {
         if started.elapsed() > Duration::from_secs(5) {
             let _ = std::fs::remove_file(&staged);
-            return Err(format!("couldn't replace {}: {error}", exe.display()));
+            return Err(format!("{} dosyası güncellenemedi: {error}", exe.display()));
         }
         std::thread::sleep(Duration::from_millis(200));
     }
