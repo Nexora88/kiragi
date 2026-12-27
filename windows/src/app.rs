@@ -96,7 +96,7 @@ const OPACITY_STEPS: u32 = 19;
 /// The system's menu can't hold a slider: its Opacity submenu offers these, in percent.
 const OPACITY_STOPS: [u32; 5] = [100, 80, 60, 40, 20];
 
-const SPONSORS: &str = "https://github.com/sponsors/mbezruchko";
+const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";
 const TIMER_WELCOME: usize = 1;
 const TIMER_UPDATES: usize = 2;
 const TIMER_HALLOWEEN: usize = 3;
@@ -714,7 +714,7 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         0 => {}
         ID_QUIT => quit(window),
         ID_UPDATES => check_for_updates(window, true),
-        ID_SPONSOR => update::open(SPONSORS),
+        ID_SPONSOR => update::open(PROJECT_PAGE),
         ID_PERF_LOG => {
             if let Some(path) = crate::log::path() {
                 let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
