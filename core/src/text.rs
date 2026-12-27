@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use crate::simulation::Mode;
 
-pub(crate) const LOCALES: [(&str, &str); 9] = [
+pub(crate) const LOCALES: [(&str, &str); 10] = [
     ("en", include_str!("../../locales/en.strings")),
     ("de", include_str!("../../locales/de.strings")),
     ("es", include_str!("../../locales/es.strings")),
