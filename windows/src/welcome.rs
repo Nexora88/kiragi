@@ -104,7 +104,7 @@ fn open() -> Result<()> {
         let window = CreateWindowExW(
             WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
             CLASS,
-            w!("Snowhush"),
+            w!("Kırağı"),
             WS_POPUP,
             origin.x,
             origin.y,
