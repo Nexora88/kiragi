@@ -59,6 +59,8 @@ pub fn install(app: &[u8], version: &str) -> Result<PathBuf, String> {
 
     let _ = std::fs::write(folder.join("ThirdPartyNotices.txt"), NOTICES);
     if let Some(programs) = known_folder(&FOLDERID_Programs) {
+        // Migrate the visible shortcut name without moving the existing installation.
+        let _ = std::fs::remove_file(programs.join("Snowhush.lnk"));
         let _ = shortcut(&exe, &programs.join("Kırağı.lnk"));
     }
     let quoted = format!("\"{}\"", exe.display());
@@ -88,6 +90,7 @@ pub fn uninstall() {
     close_running();
     if let Some(programs) = known_folder(&FOLDERID_Programs) {
         let _ = std::fs::remove_file(programs.join("Kırağı.lnk"));
+        let _ = std::fs::remove_file(programs.join("Snowhush.lnk"));
     }
     if let Some(data) = known_folder(&FOLDERID_LocalAppData) {
         let _ = std::fs::remove_dir_all(data.join("Snowhush"));
