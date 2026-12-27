@@ -10,6 +10,13 @@ install = read("windows/src/install.rs")
 build = read("windows/build.rs")
 manifest = read("windows/store/AppxManifest.xml")
 readme = read("README.md")
+en = read("locales/en.strings")
+tr = read("locales/tr.strings")
+import re
+
+def keys(source):
+    return re.findall(r'^\s*"([^"]+)"\s*=', source, re.MULTILINE)
+
 
 checks = {
     "Windows tray tooltip uses Kırağı": '"Kırağı".encode_utf16()' in app,
@@ -22,6 +29,9 @@ checks = {
     "Windows executable embeds the existing icon resource path": 'assets/Snowhush.ico' in build,
     "Windows file metadata identifies Kırağı": '("ProductName", "Kırağı")' in build,
     "MSIX visible name is Kırağı": '<DisplayName>Kırağı</DisplayName>' in manifest,
+    "Turkish locale has every English key": set(keys(en)) == set(keys(tr)),
+    "Turkish welcome title is localized": '"welcome.title" = "MASAÜSTÜNÜZDE KAR YAĞIYOR."' in tr,
+    "Welcome screen reads its localized title": 'title: tr("welcome.title")' in read("windows/src/welcome.rs"),
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
 }
 
