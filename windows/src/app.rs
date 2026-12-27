@@ -882,21 +882,24 @@ fn choose(window: HWND, chosen: u32, login: bool) {
 }
 
 fn apply_profile(app: &mut App, profile: u32) {
-    let settings = &mut app.settings;
-    match profile {
-        ID_PROFILE_ECO => {
-            settings.intensity = 20;
-            settings.opacity = 75;
-            settings.wind = Wind::CALM;
-            settings.wind_random = false;
-            settings.max_performance = false;
+    {
+        let settings = &mut app.settings;
+        match profile {
+            ID_PROFILE_ECO => {
+                settings.intensity = 20;
+                settings.opacity = 75;
+                settings.wind = Wind::CALM;
+                settings.wind_random = false;
+                settings.max_performance = false;
+            }
+            ID_PROFILE_BALANCED => settings.intensity = 45,
+            ID_PROFILE_LIVELY => settings.intensity = 70,
+            ID_PROFILE_INTENSE => settings.intensity = 100,
+            _ => return,
         }
-        ID_PROFILE_BALANCED => settings.intensity = 45,
-        ID_PROFILE_LIVELY => settings.intensity = 70,
-        ID_PROFILE_INTENSE => settings.intensity = 100,
-        _ => return,
+        settings.save();
     }
-    settings.save();
+    let settings = app.settings;
     send(app, Command::Intensity(settings.intensity as f32 / 100.0));
     send(app, Command::FallingOpacity(settings.opacity as f32 / 100.0));
     send(app, Command::Wind { wind: settings.wind, random: settings.wind_random });
