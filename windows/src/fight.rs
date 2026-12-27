@@ -1,5 +1,5 @@
 //! The snowball fight's room as this app plays in it, as the Mac's SnowballRoom does: opened or joined through the net
-//! crate, with the relay and whether playing online is on as snowhush.app/relay.json says, the invite link on the
+//! crate, with the relay and whether playing online is on as the Kırağı repository relay configuration says, the invite link on the
 //! clipboard, and what the network says happened handed to the room. The snow's loop plays; the menu shows the room as
 //! it last said.
 
