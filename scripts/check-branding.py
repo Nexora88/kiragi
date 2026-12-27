@@ -50,6 +50,11 @@ checks = {
     "Profile selections persist to existing settings storage": "settings.save();" in app and "write(w!(\"intensity\"), self.intensity);" in read("windows/src/prefs.rs"),
     "Process CPU and memory telemetry is sampled": "GetProcessTimes" in metrics and "GetProcessMemoryInfo" in metrics and "performance.sample()" in snow,
     "Telemetry is not sampled in the render frame loop": "performance_at = now + clock.frequency * 60;" in snow,
+    "README uses the Kırağı logo asset": 'src="branding/kiragi-logo.svg"' in readme,
+    "Windows support entry opens the Kırağı repository": 'const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";' in app,
+    "Linux support entry opens the Kırağı repository": 'const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";' in linux_tray,
+    "macOS support entry opens the Kırağı repository": 'https://github.com/Nexora88/kis-ruhu' in mac_app,
+    "README documents the New Year countdown": "son 10 saniyede geri sayım" in readme,
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
 }
 
