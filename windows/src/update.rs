@@ -77,8 +77,8 @@ fn fetch(path: &str) -> Result<String, String> {
             return Err(failed("Güncelleme isteği hazırlanamadı"));
         }
         let headers: Vec<u16> = "Accept: application/vnd.github+json\r\n".encode_utf16().collect();
-        WinHttpSendRequest(request.0, Some(&headers), None, 0, 0, 0).map_err(|error| error.message())?;
-        WinHttpReceiveResponse(request.0, std::ptr::null_mut()).map_err(|error| error.message())?;
+        WinHttpSendRequest(request.0, Some(&headers), None, 0, 0, 0).map_err(|_| "GitHub isteği gönderilemedi".to_string())?;
+        WinHttpReceiveResponse(request.0, std::ptr::null_mut()).map_err(|_| "GitHub yanıtı alınamadı".to_string())?;
 
         let mut status = 0u32;
         let mut size = 4u32;
@@ -90,7 +90,7 @@ fn fetch(path: &str) -> Result<String, String> {
             &mut size,
             std::ptr::null_mut(),
         )
-        .map_err(|error| error.message())?;
+        .map_err(|_| "GitHub yanıt kodu okunamadı".to_string())?;
         if status != 200 {
             return Err(format!("GitHub beklenmeyen bir HTTP yanıtı verdi: {status}"));
         }
@@ -99,7 +99,7 @@ fn fetch(path: &str) -> Result<String, String> {
         let mut buffer = vec![0u8; 16 * 1024];
         loop {
             let mut read = 0u32;
-            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read).map_err(|error| error.message())?;
+            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read).map_err(|_| "Güncelleme verisi okunamadı".to_string())?;
             if read == 0 {
                 break;
             }
