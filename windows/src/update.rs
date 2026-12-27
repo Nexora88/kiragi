@@ -104,7 +104,8 @@ fn fetch(path: &str) -> Result<String, String> {
         let mut buffer = vec![0u8; 16 * 1024];
         loop {
             let mut read = 0u32;
-            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read).map_err(|_| "Güncelleme verisi okunamadı".to_string())?;
+            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut read)
+                .map_err(|_| "Güncelleme verisi okunamadı".to_string())?;
             if read == 0 {
                 break;
             }
