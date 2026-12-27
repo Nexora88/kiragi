@@ -346,7 +346,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::Active(on) => {
                     system_active = on;
-                    let should_run = system_active && !paused;
+                    let should_run = system_active && !paused && !(smart_pause_enabled && tracker::shell_busy());
                     if should_run && !active {
                         screens.iter_mut().for_each(Screen::resume);
                     }
