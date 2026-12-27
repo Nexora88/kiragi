@@ -1,47 +1,91 @@
 <p align="center"><img src="branding/kiragi-logo.svg" width="640" alt="Kırağı — Masaüstü Kış Deneyimi"></p>
-<h1 align="center">Kırağı</h1><p align="center"><strong>Masaüstü Kış Deneyimi</strong></p>
-<p align="center">Masaüstünüzde usulca yağan kar. Pencerelerin kenarlarında biriken, imlecinizle dağılan hafif bir kış katmanı.</p>
+
+<h1 align="center">Kırağı</h1>
+<p align="center"><strong>Masaüstünüzde yaşayan mevsimler.</strong></p>
+<p align="center">Kar, yağmur, sonbahar yaprakları ve ilkbahar çiçekleriyle masaüstünüze hafif, etkileşimli bir atmosfer katın.</p>
 
 ---
 
 ## Kırağı nedir?
-Kırağı, Windows, macOS ve Linux masaüstünde çalışan yerel bir masaüstü efekt uygulamasıdır. Kar taneleri ekranda süzülür; uygun pencere kenarlarında birikir, imleçle dağıtılabilir ve ayarlara göre zamanla erir. Uygulamanın kaynak kodu bu depoda geliştirilir.
 
-Bu depo, [Mykhailo Bezruchko'nun Snowhush açık kaynak projesinden](https://github.com/mbezruchko/Snowhush) çatallanmıştır. Kırağı markası, Türkçe deneyim ve platform uyarlamaları bu depo kapsamında geliştirilmektedir. Yukarı akış projesinin lisansı ve zorunlu telif bildirimi korunur.
+Kırağı, masaüstünüzün üzerinde çalışan yerel bir mevsim ve atmosfer uygulamasıdır. Ekranınızda süzülen kar taneleri desteklenen pencere kenarlarında birikir; imlecinizle dağıtabilir, rüzgârı değiştirebilir ve birikimin zamanla erimesini sağlayabilirsiniz. Mevsim modlarıyla yağmura, sonbahar yapraklarına veya ilkbahar kiraz çiçeklerine geçebilirsiniz.
+
+Bu depo Kırağı'nın geliştirme merkezidir. Ürün kimliği, Türkçe deneyim, ayarlar, Windows uyumluluğu, performans çalışmaları ve dokümantasyon burada yürütülür.
+
+## Mevsimler ve etkileşim
+
+- **Kış:** Kar yağışı, yüzeylerde birikme, rüzgârla savrulma, imleçle dağıtma ve erime.
+- **Yağmur:** Yağış, sıçrama ve desteklenen yüzeylerde cam damlaları.
+- **Sonbahar:** Dönerek düşen, biriken ve etkileşimle dağılan yapraklar.
+- **İlkbahar:** Işıkta parlayan kiraz çiçeği yaprakları.
+- **Derin etkileşim:** Desteklenen platformlarda masaüstü duvar kâğıdının derinliğine uyumlu efektler ve kardan adamlar.
+- **Kartopu savaşı:** Derin etkileşim açıkken kardan adamlara kartopu atma ve arkadaşlarla çevrim içi oda oluşturma.
+
+Platformlar arasında özellik ve davranış farklılıkları olabilir. Bir özelliğin her işletim sisteminde aynı şekilde çalıştığı varsayılmamalıdır.
+
+## Kırağı'ya özel geliştirmeler
+
+Ürün geliştirme hedeflerimiz:
+
+1. **Kimlik:** Kırağı adı, simgesi, tepsi menüsü ve tutarlı ürün dili.
+2. **Türkçe:** Menülerin, ayarların, bildirimlerin ve yardım metinlerinin eksiksiz Türkçeleştirilmesi.
+3. **Windows deneyimi:** Windows 10/11 masaüstü, tepsi, kurulum ve yükseltme uyumluluğu.
+4. **Efekt profilleri:** Tasarruf, Dengeli, Canlı ve Yoğun profilleri; anlaşılır rüzgâr seçenekleri.
+5. **Performans:** CPU ve bellek ölçümü; özellikle düşük donanımlı bilgisayarlar için hafif çalışma.
+6. **Mevsimsel etkileşim:** Kardan adam oluşturma, kartopu ve mevsimlere özgü küçük masaüstü etkileşimleri.
+7. **Kalıcı ayarlar:** Kullanıcı tercihlerinin uygulama yeniden başlatıldığında korunması.
+
+Ayrıntılı plan: [Kırağı ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
 
 ## Platformlar
-- **Windows 10/11:** sistem tepsisi üzerinden ayarlar ve masaüstü katmanı.
-- **macOS:** menü çubuğu uygulaması.
+
+- **Windows 10/11:** Sistem tepsisi ve masaüstü katmanı. Teknik ikili ve bazı kurulum yolları, eski Snowhush kurulumlarıyla uyumluluk için korunur.
+- **macOS:** Menü çubuğu uygulaması.
 - **Linux:** Wayland üzerinde KDE Plasma 6, Hyprland, Sway ve niri desteği.
 
-Platform özellikleri aynı değildir; ayrıntılar ilgili kaynak kodunda ve sürüm notlarında belirtilir.
+Platforma özgü ayrıntılar ve bilinen sınırlamalar ilgili kaynak kodunda belgelenir.
 
-## Katkı ve test
+## Geliştirme ve test
 
-- Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Windows temiz kurulum ve eski Snowhush kurulumundan yükseltme kontrol listesi: [docs/WINDOWS-UPGRADE-TEST.md](docs/WINDOWS-UPGRADE-TEST.md)
-- Marka ve eski kurulum uyumluluğu denetimi: `python scripts/check-branding.py`
+Windows derlemesi:
 
-## Windows'ta derleme
-Windows uygulamasını derlemek için:
 ```powershell
 cargo build --locked --release --bin Snowhush --manifest-path windows/Cargo.toml
 ```
-Kurulum paketi CI iş akışında uygulama ikilisi oluşturulduktan sonra paketlenir. Teknik ikili adları ve mevcut kurulum konumları, eski kurulumların güncellenebilmesi için şimdilik korunur.
 
-## Geliştirme ilkeleri
-1. Önce Kırağı kimliği, Türkçe menüler, ayarlar ve bildirimler.
-2. Windows 10/11 masaüstü ve sistem tepsisi uyumluluğu.
-3. Efekt ayarları küçük, ölçülebilir ve ayrı değişikliklerle.
-4. Düşük donanımlı bilgisayarlarda CPU/RAM ölçümü ve optimizasyon.
-5. Her değişiklikte GitHub Actions derleme/testleri ve incelenebilir PR.
+Temel simülasyon testleri:
 
-**Korunan hassas alanlar:** Fizik simülasyonu ve pencere yakalama/izleme sistemi, ayrıca açıkça planlanmadıkça değiştirilmez.
+```sh
+cargo test --locked --manifest-path core/Cargo.toml
+```
 
-## Lisans ve kaynak bildirimi
-Bu depo, yukarı akıştaki [Snowhush](https://github.com/mbezruchko/Snowhush) projesinin türevidir. Lisans: [PolyForm Noncommercial License 1.0.0](LICENSE). Kişisel kullanım, hobi, araştırma ve ticari olmayan geliştirme koşulları lisans metnine tabidir. Satış, ticari dağıtım veya ticari kullanım için hak sahibinden ayrıca izin alınmalıdır.
+Marka, çeviri ve uyumluluk denetimi:
 
-**Zorunlu bildirim (korunmalıdır):**
+```sh
+python scripts/check-branding.py
+```
+
+- [Katkı kuralları](CONTRIBUTING.md)
+- [Windows kurulum ve yükseltme kontrol listesi](docs/WINDOWS-UPGRADE-TEST.md)
+- [Kırağı ürün özellikleri ve yol haritası](docs/KIRAGI-PRODUCT-FEATURES.md)
+
+## Tasarım ve mühendislik ilkeleri
+
+- Gerçek uygulamanın mevcut mimarisini geliştir; sahte veya ayrı bir prototip üretme.
+- Fizik/simülasyon motorunu ve pencere yakalama/izleme sistemini açık teknik gerekçe, ölçüm ve regresyon testi olmadan değiştirme.
+- Görsel ve performans değişikliklerini küçük, ölçülebilir adımlarla yap.
+- Render döngüsüne gereksiz iş ekleme.
+- Her değişikliği mümkün olduğunda GitHub Actions ve gerçek Windows testiyle doğrula.
+- Kullanıcıya başarısız veya henüz denenmemiş bir derlemeyi başarılı diye sunma.
+
+## Kaynak ve lisans
+
+Kırağı, [Mykhailo Bezruchko'nun Snowhush projesinden](https://github.com/mbezruchko/Snowhush) çatallanmıştır. Özgün motorun ve yukarı akış kodunun telif hakları ilgili hak sahibine aittir. Bu depodaki Kırağı markası, ürün arayüzü, Türkçe deneyim ve bu fork'ta yapılan geliştirmeleri tanımlar; özgün motorun yazarlığı iddiası değildir.
+
+Lisans: [PolyForm Noncommercial License 1.0.0](LICENSE). Kullanım ve dağıtım koşulları lisans metnine tabidir. Ticari kullanım veya dağıtım için hak sahibinden ayrıca izin alınmalıdır.
+
+**Korunması gereken zorunlu bildirim:**
+
 > Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
 
-Yukarı akış telif ve lisans bildirimleri silinmez veya Kırağı'ya mal edilmez. Kırağı markası bu fork'un kullanıcı arayüzü ve dokümantasyon kimliğidir; özgün motorun yazarlığı iddiası değildir.
+Yukarı akış lisans ve telif bildirimleri silinmez veya Kırağı'ya mal edilmez.
