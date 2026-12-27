@@ -47,7 +47,9 @@ jobs:
           if (Test-Path Resources/ThirdParty/Notices.txt) {
             Copy-Item Resources/ThirdParty/Notices.txt dist/ThirdPartyNotices.txt
           }
-          Compress-Archive -Path dist/Kiragi.exe,dist/LICENSE.txt,dist/README-Turkce.md -DestinationPath dist/Kiragi-Windows-x64-Portable.zip -Force
+          $portableFiles = @("dist/Kiragi.exe", "dist/LICENSE.txt", "dist/README-Turkce.md")
+          if (Test-Path "dist/ThirdPartyNotices.txt") { $portableFiles += "dist/ThirdPartyNotices.txt" }
+          Compress-Archive -Path $portableFiles -DestinationPath dist/Kiragi-Windows-x64-Portable.zip -Force
           Copy-Item windows/target/release/Snowhush-Setup.exe dist/Kiragi-Windows-x64-Kurulum.exe
       - name: MSIX paketi oluştur
         shell: pwsh
