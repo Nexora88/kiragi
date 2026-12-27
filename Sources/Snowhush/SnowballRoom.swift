@@ -67,7 +67,7 @@ final class SnowballRoom {
         NSFullUserName().split(separator: " ").first.map(String.init) ?? "Snowman"
     }
 
-    /// What snowhush.app/relay.json says about playing online: the relay to go through, "default" for iroh's public
+    /// What the Kırağı repository relay configuration says about online play: the relay to go through, "default" for iroh's public
     /// ones, and whether to play online at all. The relay can so be changed for everyone, or play stopped, without a
     /// new release.
     private struct Settings: Decodable {
