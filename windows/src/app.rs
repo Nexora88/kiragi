@@ -83,6 +83,8 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_SMART_PROFILES: u32 = 248;
+const TIMER_APP_PROFILE: usize = 6;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -215,6 +217,7 @@ struct App {
     locked: bool,
     display_off: bool,
     away: bool,
+    active_profile: Option<snowhush_core::smart::DesktopAppProfile>,
     /// The version the tray last announced.
     update: Option<String>,
 }
@@ -281,7 +284,8 @@ pub fn run(link: Option<String>) -> Result<()> {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
-        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, update: None }));
+        SetTimer(Some(window), TIMER_APP_PROFILE, 3_000, None);
+        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, active_profile: None, update: None }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -347,6 +351,26 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_APP_PROFILE => {
+            let process = crate::tracker::foreground_process_name();
+            let detected = snowhush_core::smart::desktop_app_profile(&process);
+            APP.with_borrow_mut(|app| {
+                let Some(app) = app else { return };
+                let next = if app.settings.smart_profiles { detected } else { None };
+                if next == app.active_profile { return; }
+                let (intensity, opacity, extra_wind) = next.map(snowhush_core::smart::desktop_profile_values)
+                    .unwrap_or((app.settings.intensity as u8, app.settings.opacity as u8, 0));
+                send(app, Command::Intensity(intensity as f32 / 100.0));
+                send(app, Command::FallingOpacity(opacity as f32 / 100.0));
+                let wind = if let Some(profile) = next {
+                    let strength = app.settings.wind.strength.saturating_add(u32::from(extra_wind)).min(100);
+                    Wind::new(strength, app.settings.wind.direction)
+                } else { app.settings.wind };
+                send(app, Command::Wind { wind, random: if next.is_some() { false } else { app.settings.wind_random } });
+                app.active_profile = next;
+            });
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -477,6 +501,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
+        Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -834,6 +859,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 }
                 ID_SELECTION => {
                     settings.selection = !settings.selection;
+                    Command::Selection(settings.selection)
+                }
+                ID_SMART_PROFILES => {
+                    settings.smart_profiles = !settings.smart_profiles;
+                    app.active_profile = None;
                     Command::Selection(settings.selection)
                 }
                 ID_FIGHT_INVITE => {
