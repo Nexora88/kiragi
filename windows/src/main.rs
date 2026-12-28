@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod app;
+mod keyboard_wind;
 mod clicks;
 mod desktop;
 mod fight;
