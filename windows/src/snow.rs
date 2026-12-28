@@ -70,6 +70,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// A fresh weather effect, or None to restore manual settings.
+    Weather(Option<snowhush_core::weather::Effect>),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -267,6 +269,18 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     if let Some(text) = fight::pasted().filter(|text| snowhush_core::snowman::room::holds_invite(text)) {
                         opening = Some(fight::open(&mut room, Some(text)));
                     }
+                }
+                Command::Weather(effect) => {
+                    let modes = effect.and_then(|value| value.mode)
+                        .map(|mode| vec![mode])
+                        .unwrap_or_else(|| settings.picked.modes());
+                    let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings));
+                    let now = Clock::now();
+                    screens.iter_mut().for_each(|screen| {
+                        screen.simulation.set_modes(&modes);
+                        screen.simulation.set_wind(wind);
+                        screen.wake(now);
+                    });
                 }
                 Command::FightLeave => {
                     opening = None;
