@@ -207,8 +207,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                         snowhush_core::smart::SpecialDay::April23Balloons => {
                             (24, &[[0.94, 0.12, 0.2], [0.12, 0.45, 0.92], [1.0, 0.78, 0.12], [0.96, 0.96, 0.96]])
                         }
-                        snowhush_core::smart::SpecialDay::May19RedWhite
-                        | snowhush_core::smart::SpecialDay::October29RedWhite => {
+                        snowhush_core::smart::SpecialDay::May19RedWhite | snowhush_core::smart::SpecialDay::October29RedWhite => {
                             (20, &[[0.92, 0.08, 0.16], [0.98, 0.98, 0.98]])
                         }
                         snowhush_core::smart::SpecialDay::None => (0, &[]),
