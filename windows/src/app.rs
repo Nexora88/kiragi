@@ -863,8 +863,7 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 }
                 ID_SMART_PROFILES => {
                     settings.smart_profiles = !settings.smart_profiles;
-                    app.active_profile = None;
-                    Command::Selection(settings.selection)
+                    Command::Intensity(settings.intensity as f32 / 100.0)
                 }
                 ID_FIGHT_INVITE => {
                     if crate::fight::shown().1 {
