@@ -6,14 +6,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use windows::Devices::Geolocation::{GeolocationAccessStatus, Geolocator, PositionAccuracy};
 use windows::Win32::Networking::WinHttp::IWinHttpRequest;
-use windows::Win32::System::Com::{CLSIDFromProgID, CoCreateInstance, CLSCTX_INPROC_SERVER};
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CLSIDFromProgID, CoCreateInstance};
 use windows::Win32::System::Variant::VARIANT;
-use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED, RO_INIT_SINGLETHREADED};
+use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RO_INIT_SINGLETHREADED, RoInitialize, RoUninitialize};
 use windows::core::{BSTR, w};
 
-use snowhush_core::weather::{self, Effect, Observation};
 use crate::log;
 use crate::snow::Command;
+use snowhush_core::weather::{self, Effect, Observation};
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static RUNNING: AtomicBool = AtomicBool::new(false);
@@ -21,10 +21,10 @@ static RUNNING: AtomicBool = AtomicBool::new(false);
 /// Must be called from the foreground UI thread in response to an explicit user action.
 pub fn request_location_access() -> bool {
     unsafe {
-        if RoInitialize(RO_INIT_SINGLETHREADED).is_err() { return false; }
-        let allowed = Geolocator::RequestAccessAsync()
-            .and_then(|operation| operation.join())
-            .is_ok_and(|status| status == GeolocationAccessStatus::Allowed);
+        if RoInitialize(RO_INIT_SINGLETHREADED).is_err() {
+            return false;
+        }
+        let allowed = Geolocator::RequestAccessAsync().and_then(|operation| operation.join()).is_ok_and(|status| status == GeolocationAccessStatus::Allowed);
         RoUninitialize();
         allowed
     }
@@ -36,7 +36,9 @@ pub fn set_enabled(on: bool, sender: Sender<Command>) {
         let _ = sender.send(Command::Weather(None));
         return;
     }
-    if RUNNING.swap(true, Ordering::Relaxed) { return; }
+    if RUNNING.swap(true, Ordering::Relaxed) {
+        return;
+    }
     if std::thread::Builder::new().name("open-meteo-weather".into()).spawn(move || run(sender)).is_err() {
         RUNNING.store(false, Ordering::Relaxed);
         ENABLED.store(false, Ordering::Relaxed);
@@ -59,12 +61,16 @@ fn run(sender: Sender<Command>) {
             break;
         }
         for _ in 0..900 {
-            if !ENABLED.load(Ordering::Relaxed) { break; }
+            if !ENABLED.load(Ordering::Relaxed) {
+                break;
+            }
             std::thread::sleep(Duration::from_secs(1));
         }
     }
     let _ = sender.send(Command::Weather(None));
-    unsafe { RoUninitialize(); }
+    unsafe {
+        RoUninitialize();
+    }
     RUNNING.store(false, Ordering::Relaxed);
 }
 
@@ -90,11 +96,12 @@ fn fetch_effect() -> windows::core::Result<Option<Effect>> {
         request.SetTimeouts(5_000, 5_000, 5_000, 5_000)?;
         request.Open(&method, &url, &synchronous)?;
         request.Send(&VARIANT::default())?;
-        if request.Status()? != 200 { return Ok(None); }
+        if request.Status()? != 200 {
+            return Ok(None);
+        }
     }
     let response = unsafe { request.ResponseText()? }.to_string();
-    let json: serde_json::Value = serde_json::from_str(&response)
-        .map_err(|_| windows::core::Error::from_win32())?;
+    let json: serde_json::Value = serde_json::from_str(&response).map_err(|_| windows::core::Error::from_win32())?;
     let current = json.get("current").ok_or_else(windows::core::Error::from_win32)?;
     let number = |key: &str| current.get(key).and_then(|value| value.as_f64());
     let weather_code = number("weather_code").ok_or_else(windows::core::Error::from_win32)? as u16;
@@ -103,10 +110,9 @@ fn fetch_effect() -> windows::core::Result<Option<Effect>> {
     let wind_direction_degrees = number("wind_direction_10m").ok_or_else(windows::core::Error::from_win32)? as u16;
     let temperature_c = number("temperature_2m").ok_or_else(windows::core::Error::from_win32)? as f32;
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-    let observation = Observation {
-        weather_code, precipitation_mm, wind_speed_mps, wind_direction_degrees,
-        temperature_c, observed_at_unix: now,
-    };
-    if !weather::is_fresh(observation.observed_at_unix, now, 1_200) { return Ok(None); }
+    let observation = Observation { weather_code, precipitation_mm, wind_speed_mps, wind_direction_degrees, temperature_c, observed_at_unix: now };
+    if !weather::is_fresh(observation.observed_at_unix, now, 1_200) {
+        return Ok(None);
+    }
     Ok(Some(weather::effect(observation)))
 }
