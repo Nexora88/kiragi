@@ -422,16 +422,6 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             check_for_updates(window, false);
             LRESULT(0)
         }
-        WM_TIMER if wparam.0 == TIMER_AUDIO_RESPONSE => {
-            let level = audio_level::level_percent();
-            APP.with_borrow(|app| {
-                if let Some(app) = app {
-                    let percent = if app.settings.audio_response { snowhush_core::smart::audio_wind_percent(level) } else { 0 };
-                    send(app, Command::AudioWind(percent));
-                }
-            });
-            LRESULT(0)
-        }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
             LRESULT(0)
@@ -461,6 +451,16 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         WM_SETTINGCHANGE => {
             refresh_icon(window);
             unsafe { DefWindowProcW(window, message, wparam, lparam) }
+        }
+        WM_TIMER if wparam.0 == TIMER_AUDIO_RESPONSE => {
+            let level = audio_level::level_percent();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent = if app.settings.audio_response { snowhush_core::smart::audio_wind_percent(level) } else { 0 };
+                    send(app, Command::AudioWind(percent));
+                }
+            });
+            LRESULT(0)
         }
         WM_UPDATE => {
             let finished = UPDATES.lock().map(|mut updates| std::mem::take(&mut *updates)).unwrap_or_default();
