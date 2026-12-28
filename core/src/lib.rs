@@ -9,6 +9,7 @@ pub mod modes;
 pub mod new_year;
 pub mod preview;
 pub mod simulation;
+pub mod seasons;
 pub mod smart;
 pub mod snowman;
 pub mod text;
