@@ -64,12 +64,18 @@ fn start() {
                 return;
             }
         };
+        if !BREAKING.load(Ordering::Relaxed) && FIGHTING.lock().is_ok_and(|areas| areas.is_empty()) {
+            let _ = UnhookWindowsHookEx(hook);
+            THREAD.store(0, Ordering::Relaxed);
+            return;
+        }
         let mut message = MSG::default();
         while GetMessageW(&mut message, None, 0, 0).as_bool() {
             let _ = TranslateMessage(&message);
             DispatchMessageW(&message);
         }
         let _ = UnhookWindowsHookEx(hook);
+        THREAD.store(0, Ordering::Relaxed);
     });
 }
 
