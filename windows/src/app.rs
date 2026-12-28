@@ -295,7 +295,9 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             }
         }
         let (commands, receiver) = mpsc::channel();
-        if settings.live_weather { live_weather::set_enabled(true, commands.clone()); }
+        if settings.live_weather {
+            live_weather::set_enabled(true, commands.clone());
+        }
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
