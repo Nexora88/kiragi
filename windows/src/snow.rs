@@ -70,12 +70,12 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
-    /// A fresh weather effect, or None to restore manual settings.
-    Weather(Option<snowhush_core::weather::Effect>),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
     FightLeave,
+    /// A fresh weather effect, or None to restore manual settings.
+    Weather(Option<snowhush_core::weather::Effect>),
     /// Snowhush was opened with a link to a room: join it, leaving any other.
     FightLink(String),
     /// Accumulate's Wallpaper, and Deep Interaction: the snow lying in the wallpaper's picture, and the flakes falling
