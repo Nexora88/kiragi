@@ -70,6 +70,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// Temporary wind contribution from instantaneous microphone peak level (0-15%).
+    AudioWind(u8),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -155,6 +157,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let mut system_active = true;
     let mut paused = false;
     let mut smart_pause_enabled = false;
+    let mut audio_wind = 0u32;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -296,6 +299,15 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     settings.behind_taskbar = on;
                     screens = sync_screens(&gpu, &settings, &full_screen, screens, &mut stranded, layer, true);
                     light_at = 0;
+                }
+                Command::AudioWind(percent) => {
+                    audio_wind = u32::from(percent.min(15));
+                    let blowing = blowing(&settings) + Wind::new(audio_wind, settings.wind.direction).vector();
+                    let now = Clock::now();
+                    screens.iter_mut().for_each(|screen| {
+                        screen.simulation.set_wind(blowing);
+                        screen.wake(now);
+                    });
                 }
                 Command::ShellRestarted => {
                     if settings.behind_windows {
