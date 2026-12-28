@@ -1,9 +1,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{
     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, CreateWaitableTimerExW, CreateWaitableTimerW, INFINITE, SetWaitableTimer, TIMER_ALL_ACCESS,
     WaitForMultipleObjects,
@@ -155,6 +157,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
+    let mut special_day_checked = Instant::now();
+    let mut last_special_day: Option<(u16, u8, u8)> = None;
     let mut system_active = true;
     let mut paused = false;
     let mut smart_pause_enabled = false;
@@ -188,6 +192,44 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let mut backdrop_again: Vec<i64> = Vec::new();
 
     loop {
+        if special_day_checked.elapsed() >= Duration::from_secs(60) {
+            special_day_checked = Instant::now();
+            let date = unsafe { GetLocalTime() };
+            let key = (date.wYear, date.wMonth as u8, date.wDay as u8);
+            let special = snowhush_core::smart::special_day(key.1, key.2);
+            if special != snowhush_core::smart::SpecialDay::None && last_special_day != Some(key) {
+                last_special_day = Some(key);
+                for screen in &mut screens {
+                    let bounds = screen.monitor.bounds;
+                    let width = (bounds.right - bounds.left).max(1) as f32;
+                    let height = (bounds.bottom - bounds.top).max(1) as f32;
+                    let (count, palette): (usize, &[[f32; 3]]) = match special {
+                        snowhush_core::smart::SpecialDay::April23Balloons => (
+                            24,
+                            &[[0.94, 0.12, 0.2], [0.12, 0.45, 0.92], [1.0, 0.78, 0.12], [0.96, 0.96, 0.96]],
+                        ),
+                        snowhush_core::smart::SpecialDay::May19RedWhite
+                        | snowhush_core::smart::SpecialDay::October29RedWhite => {
+                            (20, &[[0.92, 0.08, 0.16], [0.98, 0.98, 0.98]])
+                        }
+                        snowhush_core::smart::SpecialDay::None => (0, &[]),
+                    };
+                    let mut pieces = Vec::with_capacity(count);
+                    for index in 0..count {
+                        let x = width * (index as f32 + 1.0) / (count as f32 + 1.0);
+                        let y = height * 0.34 + (index % 4) as f32 * 12.0;
+                        let velocity = V2::new((index as f32 % 7.0 - 3.0) * 24.0, -70.0 - (index % 5) as f32 * 18.0);
+                        pieces.push(ScatterPiece {
+                            position: V2::new(x, y),
+                            velocity,
+                            color: palette[index % palette.len()],
+                        });
+                    }
+                    screen.simulation.scatter(&pieces);
+                    screen.wake(Clock::now());
+                }
+            }
+        }
         screens.iter().filter(|screen| screen.under_taskbar()).for_each(Screen::raise);
         while let Ok(command) = commands.try_recv() {
             match command {
