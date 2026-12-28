@@ -57,6 +57,8 @@ pub struct Settings {
     pub wind: Wind,
     /// The wind wanders on its own instead of blowing as set.
     pub wind_random: bool,
+    /// Count-only keyboard activity wind; no keycodes or text are retained.
+    pub keyboard_wind: bool,
 }
 
 impl Settings {
@@ -110,6 +112,7 @@ impl Settings {
             opacity: read(w!("fallingOpacity")).map_or(100, |v| v.clamp(10, 100)),
             wind: Wind::new(read(w!("wind")).unwrap_or(0), read(w!("windDirection")).unwrap_or(Wind::CALM.direction)),
             wind_random: read(w!("windRandom")).is_some_and(|v| v != 0),
+            keyboard_wind: read(w!("keyboardWind")).is_some_and(|v| v != 0),
             picked: Picked::load(read(w!("mode")), read(w!("autumn")), read(w!("mixed")), [read(w!("mix0")), read(w!("mix1"))]),
         }
     }
@@ -143,6 +146,7 @@ impl Settings {
         write(w!("wind"), self.wind.strength);
         write(w!("windDirection"), self.wind.direction);
         write(w!("windRandom"), self.wind_random as u32);
+        write(w!("keyboardWind"), self.keyboard_wind as u32);
     }
 }
 
