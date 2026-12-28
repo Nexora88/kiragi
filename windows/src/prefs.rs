@@ -34,8 +34,6 @@ pub struct Settings {
     pub show_in_screenshots: bool,
     /// The snow also settles on what the desktop draws without a window of its own: a selection dragged across it.
     pub selection: bool,
-    /// Automatically apply local profiles for supported foreground applications.
-    pub smart_profiles: bool,
     /// Snow lies in the wallpaper's picture: Accumulate's Wallpaper.
     pub wallpaper: bool,
     /// Deep Interaction: the snow falls into the wallpaper's depth, behind what is nearer in it.
@@ -44,6 +42,8 @@ pub struct Settings {
     pub picture_level: u32,
     /// Snowballs thrown, counted to three: until then the round tells how to throw.
     pub fight_throws: u32,
+    /// Automatically apply local profiles for supported foreground applications.
+    pub smart_profiles: bool,
     pub welcomed: bool,
     /// Unix seconds of the first run, or 0 for an install older than the stamp.
     pub installed_at: u32,
@@ -100,11 +100,11 @@ impl Settings {
             show_in_screenshots: read(w!("showInScreenshots")).is_some_and(|v| v != 0),
             // Before Deep Interaction meant the wallpaper's depth, it meant snow settling on a selection on the desktop.
             selection: read(w!("settleSelection")).or(read(w!("deepInteraction"))).is_some_and(|v| v != 0),
-            smart_profiles: read(w!("smartProfiles")).is_some_and(|v| v != 0),
             wallpaper: read(w!("settleWallpaper")).is_some_and(|v| v != 0),
             depth: read(w!("wallpaperDepth")).is_none_or(|v| v != 0),
             picture_level: read(w!("pictureLevel")).map_or(0, |v| v.min(2000)),
             fight_throws: read(w!("fightThrows")).map_or(0, |v| v.min(3)),
+            smart_profiles: read(w!("smartProfiles")).is_some_and(|v| v != 0),
             welcomed,
             installed_at,
             halloween: Choice { on: read(w!("halloweenOn")).is_some_and(|v| v != 0), skipped: read(w!("halloweenSkipped")).unwrap_or(0) },
@@ -127,12 +127,12 @@ impl Settings {
         write(w!("behindTaskbar"), self.behind_taskbar as u32);
         write(w!("showInScreenshots"), self.show_in_screenshots as u32);
         write(w!("settleSelection"), self.selection as u32);
-        write(w!("smartProfiles"), self.smart_profiles as u32);
         write(w!("settleWallpaper"), self.wallpaper as u32);
         write(w!("wallpaperDepth"), self.depth as u32);
         write(w!("pictureLevel"), self.picture_level);
         write(w!("welcomed"), self.welcomed as u32);
         write(w!("installedAt"), self.installed_at);
+        write(w!("smartProfiles"), self.smart_profiles as u32);
         write(w!("halloweenOn"), self.halloween.on as u32);
         write(w!("halloweenSkipped"), self.halloween.skipped);
         write(w!("newYearOn"), self.new_year.on as u32);
