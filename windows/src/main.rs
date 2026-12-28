@@ -38,11 +38,16 @@ fn main() {
         return;
     }
     let link = arguments.iter().skip(1).find(|argument| argument.starts_with("snowhush://")).cloned();
+    let cli_args: Vec<String> =
+        arguments.iter().skip(1).filter(|argument| !argument.starts_with("snowhush://") && argument != &"--uninstall").cloned().collect();
     unsafe {
         let _instance = CreateMutexW(None, true, w!("Local\\Snowhush"));
         if GetLastError() == ERROR_ALREADY_EXISTS {
             if let Some(link) = link {
                 app::hand_over(&link);
+            }
+            if !cli_args.is_empty() {
+                app::hand_over_cli(&cli_args);
             }
             return;
         }
@@ -52,7 +57,7 @@ fn main() {
     log::start();
     std::panic::set_hook(Box::new(|info| log!("panic on the {} thread: {info}", std::thread::current().name().unwrap_or("unnamed"))));
     log!("Snowhush {}", env!("CARGO_PKG_VERSION"));
-    if let Err(error) = app::run(link) {
+    if let Err(error) = app::run(link, cli_args) {
         log!("failed: {error}");
     }
 }
