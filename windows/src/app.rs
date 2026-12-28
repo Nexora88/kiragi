@@ -450,16 +450,22 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             let process = crate::tracker::foreground_process_name();
             let detected = snowhush_core::smart::desktop_app_profile(&process);
             APP.with_borrow_mut(|app| {
-                let Some(app) = app else { return; };
+                let Some(app) = app else {
+                    return;
+                };
                 let next = if app.settings.smart_profiles { detected } else { None };
-                if next == app.active_profile { return; }
-                let (intensity, opacity, extra_wind) = next.map(snowhush_core::smart::desktop_profile_values)
-                    .unwrap_or((app.settings.intensity as u8, app.settings.opacity as u8, 0));
+                if next == app.active_profile {
+                    return;
+                }
+                let (intensity, opacity, extra_wind) =
+                    next.map(snowhush_core::smart::desktop_profile_values).unwrap_or((app.settings.intensity as u8, app.settings.opacity as u8, 0));
                 send(app, Command::Intensity(intensity as f32 / 100.0));
                 send(app, Command::FallingOpacity(opacity as f32 / 100.0));
                 let wind = if next.is_some() {
                     Wind::new(app.settings.wind.strength.saturating_add(u32::from(extra_wind)).min(100), app.settings.wind.direction)
-                } else { app.settings.wind };
+                } else {
+                    app.settings.wind
+                };
                 send(app, Command::Wind { wind, random: if next.is_some() { false } else { app.settings.wind_random } });
                 app.active_profile = next;
             });
