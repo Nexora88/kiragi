@@ -28,6 +28,11 @@ pub fn set_enabled(on: bool) {
                 Ok(hook) => hook,
                 Err(error) => { log!("keyboard wind unavailable: {error}"); THREAD.store(0, Ordering::Relaxed); return; }
             };
+            if !ENABLED.load(Ordering::Relaxed) {
+                let _ = UnhookWindowsHookEx(hook);
+                THREAD.store(0, Ordering::Relaxed);
+                return;
+            }
             let mut message = MSG::default();
             while GetMessageW(&mut message, None, 0, 0).as_bool() {
                 let _ = TranslateMessage(&message);
