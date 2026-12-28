@@ -76,7 +76,10 @@ fn run(sender: Sender<Command>) {
 }
 
 fn invalid_response() -> windows::core::Error {
-    windows::core::Error::new(windows::core::HRESULT(0x80004005u32 as i32), "Invalid Open-Meteo response")
+    windows::core::Error::new(
+        windows::core::HRESULT(0x80004005u32 as i32),
+        "Invalid Open-Meteo response",
+    )
 }
 
 fn fetch_effect() -> windows::core::Result<Option<Effect>> {
