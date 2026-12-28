@@ -45,6 +45,8 @@ pub struct Settings {
     pub welcomed: bool,
     /// Unix seconds of the first run, or 0 for an install older than the stamp.
     pub installed_at: u32,
+    /// Opt-in Windows approximate location and Open-Meteo weather adapter.
+    pub live_weather: bool,
     pub halloween: Choice,
     pub new_year: Choice,
     /// What falls: the kind picked last, or two mixed.
@@ -104,6 +106,7 @@ impl Settings {
             fight_throws: read(w!("fightThrows")).map_or(0, |v| v.min(3)),
             welcomed,
             installed_at,
+            live_weather: read(w!("liveWeather")).is_some_and(|v| v != 0),
             halloween: Choice { on: read(w!("halloweenOn")).is_some_and(|v| v != 0), skipped: read(w!("halloweenSkipped")).unwrap_or(0) },
             new_year: Choice { on: read(w!("newYearOn")).is_some_and(|v| v != 0), skipped: read(w!("newYearSkipped")).unwrap_or(0) },
             max_performance: read(w!("performance")).is_some_and(|v| v == 1),
@@ -128,6 +131,7 @@ impl Settings {
         write(w!("wallpaperDepth"), self.depth as u32);
         write(w!("pictureLevel"), self.picture_level);
         write(w!("welcomed"), self.welcomed as u32);
+        write(w!("liveWeather"), self.live_weather as u32);
         write(w!("installedAt"), self.installed_at);
         write(w!("halloweenOn"), self.halloween.on as u32);
         write(w!("halloweenSkipped"), self.halloween.skipped);
