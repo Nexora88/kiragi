@@ -5,6 +5,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::thread::{self, JoinHandle};
+use std::time::Instant;
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
@@ -83,6 +84,10 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_FOCUS: u32 = 248;
+const ID_BREAK_MODE: u32 = 249;
+const ID_SMART_PAUSE: u32 = 250;
+const TIMER_FOCUS: usize = 4;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -215,6 +220,10 @@ struct App {
     locked: bool,
     display_off: bool,
     away: bool,
+    focus_started: Option<Instant>,
+    focus_phase_break: Option<bool>,
+    break_mode: bool,
+    smart_pause: bool,
     /// The version the tray last announced.
     update: Option<String>,
 }
@@ -231,13 +240,27 @@ thread_local! {
 
 /// Marks a link to a room handed over in WM_COPYDATA by another copy of Snowhush.
 const LINK: usize = 0x534E_4C4B;
+/// Command-line settings forwarded to the already-running instance.
+const CLI_OPTIONS: usize = 0x534E_434C;
 
 /// Hands a link to a snowball fight to the copy of Snowhush already running. Returns whether it took it.
 pub fn hand_over(link: &str) -> bool {
-    let text: Vec<u16> = link.encode_utf16().collect();
+    hand_over_payload(LINK, link)
+}
+
+/// Sends CLI options to the running controller, rather than silently exiting on a second launch.
+pub fn hand_over_cli(args: &[String]) -> bool {
+    if args.is_empty() {
+        return true;
+    }
+    hand_over_payload(CLI_OPTIONS, &args.join("\n"))
+}
+
+fn hand_over_payload(kind: usize, payload: &str) -> bool {
+    let text: Vec<u16> = payload.encode_utf16().collect();
     unsafe {
         let Ok(window) = FindWindowW(CLASS, PCWSTR::null()) else { return false };
-        let data = COPYDATASTRUCT { dwData: LINK, cbData: (text.len() * 2) as u32, lpData: text.as_ptr() as *mut c_void };
+        let data = COPYDATASTRUCT { dwData: kind, cbData: (text.len() * 2) as u32, lpData: text.as_ptr() as *mut c_void };
         let mut result = 0;
         SendMessageTimeoutW(window, WM_COPYDATA, WPARAM(0), LPARAM(&raw const data as isize), SMTO_ABORTIFHUNG, 5000, Some(&mut result)).0 != 0
             && result == 1
@@ -247,7 +270,7 @@ pub fn hand_over(link: &str) -> bool {
 /// The tray icon and its menu, and the system events that pause the snow, on the main thread;
 /// the snow itself runs on its own thread so menus and other modal loops never stall it. `link`, to a snowball fight,
 /// is joined once the snow runs.
-pub fn run(link: Option<String>) -> Result<()> {
+pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
     unsafe {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let instance = GetModuleHandleW(None)?;
@@ -262,7 +285,13 @@ pub fn run(link: Option<String>) -> Result<()> {
         let window = CreateWindowExW(WINDOW_EX_STYLE(0), CLASS, w!("Kırağı"), WS_OVERLAPPED, 0, 0, 0, 0, None, None, Some(instance.into()), None)?;
         TASKBAR_CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")), Ordering::Relaxed);
 
-        let settings = Settings::load();
+        let mut settings = Settings::load();
+        if !cli_args.is_empty() {
+            match apply_cli_settings(&mut settings, &cli_args) {
+                Ok(_) => settings.save(),
+                Err(error) => log!("CLI options ignored: {error}"),
+            }
+        }
         let (commands, receiver) = mpsc::channel();
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
@@ -281,7 +310,24 @@ pub fn run(link: Option<String>) -> Result<()> {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
-        APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, update: None }));
+        SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
+        APP.set(Some(App {
+            settings,
+            commands,
+            wake,
+            snow,
+            icon,
+            emblem,
+            light,
+            locked: false,
+            display_off: false,
+            away: false,
+            focus_started: None,
+            focus_phase_break: None,
+            break_mode: false,
+            smart_pause: false,
+            update: None,
+        }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -332,13 +378,37 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_COPYDATA => {
             let data = unsafe { &*(lparam.0 as *const COPYDATASTRUCT) };
-            if data.dwData != LINK || data.lpData.is_null() {
+            if data.lpData.is_null() || data.cbData == 0 || data.cbData % 2 != 0 {
                 return LRESULT(0);
             }
             let units = unsafe { std::slice::from_raw_parts(data.lpData as *const u16, data.cbData as usize / 2) };
-            let link = String::from_utf16_lossy(units);
-            APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
-            LRESULT(1)
+            let payload = String::from_utf16_lossy(units);
+            match data.dwData {
+                LINK => {
+                    APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(payload))));
+                    LRESULT(1)
+                }
+                CLI_OPTIONS => {
+                    let args: Vec<String> = payload.lines().map(str::to_owned).collect();
+                    let applied = APP.with_borrow_mut(|app| {
+                        let Some(app) = app else { return false };
+                        match apply_cli_to_app(app, &args) {
+                            Ok(()) => true,
+                            Err(error) => {
+                                log!("CLI command rejected: {error}");
+                                false
+                            }
+                        }
+                    });
+                    if applied {
+                        refresh_icon(window);
+                        LRESULT(1)
+                    } else {
+                        LRESULT(0)
+                    }
+                }
+                _ => LRESULT(0),
+            }
         }
         WM_TIMER if wparam.0 == TIMER_UPDATES => {
             unsafe { SetTimer(Some(window), TIMER_UPDATES, DAY, None) };
@@ -347,6 +417,28 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_FOCUS => {
+            let transition = APP.with_borrow_mut(|app| {
+                let app = app.as_mut()?;
+                let started = app.focus_started?;
+                let elapsed = started.elapsed().as_secs() % (30 * 60);
+                let is_break = elapsed >= 25 * 60;
+                if app.focus_phase_break == Some(is_break) {
+                    None
+                } else {
+                    app.focus_phase_break = Some(is_break);
+                    Some(is_break)
+                }
+            });
+            if let Some(is_break) = transition {
+                notify(
+                    window,
+                    if is_break { "Mola zamanı" } else { "Odak zamanı" },
+                    if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." },
+                );
+            }
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -417,6 +509,58 @@ fn send(app: &App, command: Command) {
     unsafe {
         let _ = SetEvent(app.wake);
     }
+}
+
+/// Applies the supported Windows CLI subset to settings. Unsupported seasons fail explicitly.
+fn apply_cli_settings(settings: &mut Settings, args: &[String]) -> std::result::Result<(bool, bool), String> {
+    if args.len() % 2 != 0 {
+        return Err("Her seçenek için bir değer gerekli.".to_string());
+    }
+    let mut next = *settings;
+    let mut season_changed = false;
+    let mut wind_changed = false;
+    for pair in args.chunks_exact(2) {
+        match pair[0].as_str() {
+            "--mevsim" | "--season" => {
+                let mode = match pair[1].to_lowercase().as_str() {
+                    "kis" | "kış" | "winter" => Mode::Snow,
+                    "ilkbahar" | "spring" => Mode::Blossom,
+                    "sonbahar" | "autumn" => Mode::Autumn,
+                    "yaz" | "summer" => return Err("Yaz modu henüz mevcut efekt motorunda bulunmuyor.".to_string()),
+                    "otomatik" | "auto" => return Err("Otomatik mevsim seçimi henüz Windows arayüzüne bağlanmadı.".to_string()),
+                    value => return Err(format!("Bilinmeyen mevsim: {value}")),
+                };
+                next.picked.pick(mode);
+                season_changed = true;
+            }
+            "--ruzgar" | "--wind" => {
+                next.wind = match pair[1].to_lowercase().as_str() {
+                    "sakin" | "calm" => Wind::CALM,
+                    "esinti" | "breeze" => Wind::new(20, 45),
+                    "poyraz" => Wind::new(45, 45),
+                    value => return Err(format!("Bilinmeyen rüzgâr: {value}")),
+                };
+                next.wind_random = false;
+                wind_changed = true;
+            }
+            flag => return Err(format!("Bilinmeyen seçenek: {flag}")),
+        }
+    }
+    *settings = next;
+    Ok((season_changed, wind_changed))
+}
+
+/// Applies a validated command to the live renderer and persists the resulting settings.
+fn apply_cli_to_app(app: &mut App, args: &[String]) -> std::result::Result<(), String> {
+    let (season_changed, wind_changed) = apply_cli_settings(&mut app.settings, args)?;
+    app.settings.save();
+    if season_changed {
+        switch_modes(app);
+    }
+    if wind_changed {
+        send(app, Command::Wind { wind: app.settings.wind, random: false });
+    }
+    Ok(())
 }
 
 fn show_menu(window: HWND, x: i32, y: i32) {
@@ -538,6 +682,10 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
             Entry::Submenu { label: tr("opacity").to_string(), entries: opacities, shimmer: false },
         ]
     };
+    entries.push(Entry::item(ID_FOCUS, "Pomodoro başlat / durdur", false, true));
+    entries.push(Entry::item(ID_BREAK_MODE, "Tek tıkla Mola modu", false, true));
+    entries.push(Entry::item(ID_SMART_PAUSE, "Tam ekranda akıllı duraklatma", false, true));
+    entries.push(Entry::Separator);
     entries.extend(accumulate(settings, !heaps.is_empty(), sliders));
     entries.extend(winds(settings, sliders));
     entries.push(Entry::Submenu { label: tr("mode").to_string(), entries: modes, shimmer: false });
@@ -728,6 +876,41 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
             }
         }
+        ID_FOCUS => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.focus_started.is_some() {
+                    app.focus_started = None;
+                    app.focus_phase_break = None;
+                    notify(window, "Pomodoro durduruldu", "Odak zamanlayıcısı durduruldu.");
+                } else {
+                    app.focus_started = Some(Instant::now());
+                    app.focus_phase_break = Some(false);
+                    notify(window, "Pomodoro başladı", "25 dakika odak, ardından 5 dakika mola.");
+                }
+            }
+        }),
+        ID_BREAK_MODE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.break_mode = !app.break_mode;
+                send(app, Command::Pause(app.break_mode));
+                notify(
+                    window,
+                    if app.break_mode { "Mola modu açık" } else { "Mola modu kapalı" },
+                    if app.break_mode { "Masaüstü efektleri duraklatıldı." } else { "Masaüstü efektleri devam ediyor." },
+                );
+            }
+        }),
+        ID_SMART_PAUSE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.smart_pause = !app.smart_pause;
+                send(app, Command::SmartPause(app.smart_pause));
+                notify(
+                    window,
+                    if app.smart_pause { "Akıllı duraklatma açık" } else { "Akıllı duraklatma kapalı" },
+                    "Windows tam ekran / sunum etkinliği algılandığında efektler duraklatılır.",
+                );
+            }
+        }),
         ID_CLEAR => APP.with_borrow(|app| {
             if let Some(app) = app {
                 send(app, Command::ClearSnow(!prefs::animations_enabled()));

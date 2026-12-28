@@ -700,6 +700,7 @@ fn is_top_level(window: HWND, event: u32) -> bool {
 static SHELL_WATCHED: AtomicBool = AtomicBool::new(true);
 /// Whether a maximized window fills a display, the only case the shell's answer is used for.
 static SHELL_NEEDED: AtomicBool = AtomicBool::new(false);
+static SHELL_SMART_PAUSE: AtomicBool = AtomicBool::new(false);
 static SHELL_WATCHER: OnceLock<std::thread::Thread> = OnceLock::new();
 
 /// Asking the shell can stall for a fifth of a second while it is busy, sliding a hidden taskbar in or out for one,
@@ -726,6 +727,16 @@ fn watch_shell() {
 }
 
 /// Keeps asking the shell only while the snow is drawn: locked or asleep, there is no full-screen app to keep out of.
+pub fn shell_busy() -> bool {
+    SHELL_BUSY.load(Ordering::Relaxed)
+}
+
+/// Keeps the shell activity signal alive while the optional smart-pause feature is enabled.
+pub fn watch_shell_activity(on: bool) {
+    SHELL_SMART_PAUSE.store(on, Ordering::Relaxed);
+    watch_shell_for(SHELL_NEEDED.load(Ordering::Relaxed) || on);
+}
+
 pub fn watch_shell_state(on: bool) {
     SHELL_WATCHED.store(on, Ordering::Relaxed);
     if on && let Some(watcher) = SHELL_WATCHER.get() {
@@ -734,6 +745,7 @@ pub fn watch_shell_state(on: bool) {
 }
 
 fn watch_shell_for(needed: bool) {
+    let needed = needed || SHELL_SMART_PAUSE.load(Ordering::Relaxed);
     if !SHELL_NEEDED.swap(needed, Ordering::Relaxed)
         && needed
         && let Some(watcher) = SHELL_WATCHER.get()
