@@ -1056,7 +1056,6 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     }
                     Command::FightJoin
                 }
-                ID_FIGHT_JOIN => Command::FightJoin,
                 ID_SMART_PROFILES => {
                     settings.smart_profiles = !settings.smart_profiles;
                     Command::Intensity(settings.intensity as f32 / 100.0)
