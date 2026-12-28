@@ -813,9 +813,13 @@ pub fn class_name(window: HWND) -> String {
 
 pub fn foreground_process_name() -> String {
     let window = unsafe { GetForegroundWindow() };
-    if window.is_invalid() { return String::new(); }
+    if window.is_invalid() {
+        return String::new();
+    }
     let mut process = 0u32;
-    unsafe { GetWindowThreadProcessId(window, Some(&mut process)); }
+    unsafe {
+        GetWindowThreadProcessId(window, Some(&mut process));
+    }
     if process == 0 { String::new() } else { process_name(process) }
 }
 
