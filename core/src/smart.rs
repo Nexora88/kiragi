@@ -133,7 +133,7 @@ pub enum DesktopAppProfile { Editor, Browser, Game }
 
 /// Classifies executable basenames only; no window titles or document contents are inspected.
 pub fn desktop_app_profile(executable: &str) -> Option<DesktopAppProfile> {
-    let name = executable.rsplit(['\\\\', '/']).next().unwrap_or(executable).to_ascii_lowercase();
+    let name = executable.rsplit(['\\', '/']).next().unwrap_or(executable).to_ascii_lowercase();
     match name.as_str() {
         "code.exe" | "code-insiders.exe" | "devenv.exe" | "rider64.exe" | "idea64.exe" | "pycharm64.exe" | "studio64.exe" => Some(DesktopAppProfile::Editor),
         "msedge.exe" | "chrome.exe" | "firefox.exe" | "brave.exe" | "opera.exe" | "vivaldi.exe" => Some(DesktopAppProfile::Browser),
