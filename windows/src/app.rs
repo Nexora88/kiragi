@@ -295,11 +295,11 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             }
         }
         let (commands, receiver) = mpsc::channel();
+        let wake = CreateEventW(None, false, false, None)?;
+        let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         if settings.live_weather {
             live_weather::set_enabled(true, commands.clone());
         }
-        let wake = CreateEventW(None, false, false, None)?;
-        let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
         let emblem = Emblem::of(&settings);
         let light = light_taskbar();
@@ -626,12 +626,12 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
-        Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
         Entry::toggle(ID_FULL_SCREEN, tr("full_screen"), settings.over_full_screen, !settings.behind_windows),
         Entry::toggle(ID_TASKBAR, tr("taskbar"), settings.behind_taskbar, true),
+        Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
@@ -932,6 +932,10 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 }
             });
         }
+        ID_LOGIN => {
+            let status = prefs::set_opens_at_login(!login);
+            log!("open at login {}: {status:?}", !login);
+        }
         ID_LIVE_WEATHER => APP.with_borrow_mut(|app| {
             if let Some(app) = app {
                 if app.settings.live_weather {
@@ -946,10 +950,6 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 app.settings.save();
             }
         }),
-        ID_LOGIN => {
-            let status = prefs::set_opens_at_login(!login);
-            log!("open at login {}: {status:?}", !login);
-        }
         ID_HALLOWEEN | ID_NEW_YEAR => {
             APP.with_borrow_mut(|app| {
                 let Some(app) = app else { return };
