@@ -108,11 +108,11 @@ fn fetch_effect() -> windows::core::Result<Option<Effect>> {
     let json: serde_json::Value = serde_json::from_str(&response).map_err(|_| invalid_response())?;
     let current = json.get("current").ok_or_else(invalid_response)?;
     let number = |key: &str| current.get(key).and_then(|value| value.as_f64());
-    let weather_code = number("weather_code").ok_or_else(windows::core::Error::from_win32)? as u16;
-    let precipitation_mm = number("precipitation").ok_or_else(windows::core::Error::from_win32)? as f32;
-    let wind_speed_mps = number("wind_speed_10m").ok_or_else(windows::core::Error::from_win32)? as f32;
-    let wind_direction_degrees = number("wind_direction_10m").ok_or_else(windows::core::Error::from_win32)? as u16;
-    let temperature_c = number("temperature_2m").ok_or_else(windows::core::Error::from_win32)? as f32;
+    let weather_code = number("weather_code").ok_or_else(invalid_response)? as u16;
+    let precipitation_mm = number("precipitation").ok_or_else(invalid_response)? as f32;
+    let wind_speed_mps = number("wind_speed_10m").ok_or_else(invalid_response)? as f32;
+    let wind_direction_degrees = number("wind_direction_10m").ok_or_else(invalid_response)? as u16;
+    let temperature_c = number("temperature_2m").ok_or_else(invalid_response)? as f32;
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
     let observation = Observation { weather_code, precipitation_mm, wind_speed_mps, wind_direction_degrees, temperature_c, observed_at_unix: now };
     if !weather::is_fresh(observation.observed_at_unix, now, 1_200) {
