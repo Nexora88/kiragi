@@ -34,8 +34,6 @@ pub struct Settings {
     pub show_in_screenshots: bool,
     /// The snow also settles on what the desktop draws without a window of its own: a selection dragged across it.
     pub selection: bool,
-    /// Count-only keyboard activity wind; no keycodes or text are retained.
-    pub keyboard_wind: bool,
     /// Snow lies in the wallpaper's picture: Accumulate's Wallpaper.
     pub wallpaper: bool,
     /// Deep Interaction: the snow falls into the wallpaper's depth, behind what is nearer in it.
@@ -59,6 +57,8 @@ pub struct Settings {
     pub wind: Wind,
     /// The wind wanders on its own instead of blowing as set.
     pub wind_random: bool,
+    /// Count-only keyboard activity wind; no keycodes or text are retained.
+    pub keyboard_wind: bool,
 }
 
 impl Settings {
@@ -100,7 +100,6 @@ impl Settings {
             show_in_screenshots: read(w!("showInScreenshots")).is_some_and(|v| v != 0),
             // Before Deep Interaction meant the wallpaper's depth, it meant snow settling on a selection on the desktop.
             selection: read(w!("settleSelection")).or(read(w!("deepInteraction"))).is_some_and(|v| v != 0),
-            keyboard_wind: read(w!("keyboardWind")).is_some_and(|v| v != 0),
             wallpaper: read(w!("settleWallpaper")).is_some_and(|v| v != 0),
             depth: read(w!("wallpaperDepth")).is_none_or(|v| v != 0),
             picture_level: read(w!("pictureLevel")).map_or(0, |v| v.min(2000)),
@@ -113,6 +112,7 @@ impl Settings {
             opacity: read(w!("fallingOpacity")).map_or(100, |v| v.clamp(10, 100)),
             wind: Wind::new(read(w!("wind")).unwrap_or(0), read(w!("windDirection")).unwrap_or(Wind::CALM.direction)),
             wind_random: read(w!("windRandom")).is_some_and(|v| v != 0),
+            keyboard_wind: read(w!("keyboardWind")).is_some_and(|v| v != 0),
             picked: Picked::load(read(w!("mode")), read(w!("autumn")), read(w!("mixed")), [read(w!("mix0")), read(w!("mix1"))]),
         }
     }
@@ -127,7 +127,6 @@ impl Settings {
         write(w!("behindTaskbar"), self.behind_taskbar as u32);
         write(w!("showInScreenshots"), self.show_in_screenshots as u32);
         write(w!("settleSelection"), self.selection as u32);
-        write(w!("keyboardWind"), self.keyboard_wind as u32);
         write(w!("settleWallpaper"), self.wallpaper as u32);
         write(w!("wallpaperDepth"), self.depth as u32);
         write(w!("pictureLevel"), self.picture_level);
@@ -147,6 +146,7 @@ impl Settings {
         write(w!("wind"), self.wind.strength);
         write(w!("windDirection"), self.wind.direction);
         write(w!("windRandom"), self.wind_random as u32);
+        write(w!("keyboardWind"), self.keyboard_wind as u32);
     }
 }
 
