@@ -70,6 +70,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// Scatter snow at ordinary left-click positions without intercepting the click.
+    MouseBreaking(bool),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -136,6 +138,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
             .or_else(|_| CreateWaitableTimerW(None, false, PCWSTR::null()))?
     };
     let wake = HANDLE(links.wake as _);
+    clicks::set_breaking(settings.mouse_breaking);
     let mut clock = Clock::new();
     let started = Clock::now();
     let mut performance = crate::metrics::Monitor::new();
@@ -280,6 +283,10 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     if !on {
                         tracker.drop_marquee();
                     }
+                }
+                Command::MouseBreaking(on) => {
+                    settings.mouse_breaking = on;
+                    clicks::set_breaking(on);
                 }
                 Command::Performance(max) => {
                     settings.max_performance = max;
@@ -615,6 +622,20 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
             }
             clicks::follow(screens.iter().filter(|screen| screen.fighting()).map(|screen| screen.monitor.bounds).collect(), links.wake as isize);
+            for (x, y) in clicks::take_breaks() {
+                if let Some(index) = screens.iter().position(|screen| screen.contains(x as f32, y as f32)) {
+                    let screen = &mut screens[index];
+                    let mut pieces = Vec::with_capacity(12);
+                    for i in 0..12 {
+                        let angle = i as f32 * 0.5235988;
+                        let offset = V2::new(angle.cos() * 5.0, angle.sin() * 5.0);
+                        let velocity = V2::new(angle.cos() * (45.0 + (i % 3) as f32 * 18.0), -35.0 - (i % 4) as f32 * 12.0);
+                        pieces.push(ScatterPiece { position: screen.local(x as f32, y as f32) + offset, velocity, color: [0.82, 0.91, 1.0] });
+                    }
+                    screen.simulation.scatter(&pieces);
+                    screen.wake(Clock::now());
+                }
+            }
             // The first display the welcome window's snow reaches starts the snowfall on all of them.
             if released {
                 settings.welcomed = true;
