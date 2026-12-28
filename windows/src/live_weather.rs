@@ -24,7 +24,8 @@ pub fn request_location_access() -> bool {
         if RoInitialize(RO_INIT_SINGLETHREADED).is_err() {
             return false;
         }
-        let allowed = Geolocator::RequestAccessAsync().and_then(|operation| operation.join()).is_ok_and(|status| status == GeolocationAccessStatus::Allowed);
+        let allowed =
+            Geolocator::RequestAccessAsync().and_then(|operation| operation.join()).is_ok_and(|status| status == GeolocationAccessStatus::Allowed);
         RoUninitialize();
         allowed
     }
