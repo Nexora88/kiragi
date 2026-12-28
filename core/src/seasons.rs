@@ -2,11 +2,18 @@
 use crate::simulation::Mode;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Season { Winter, Spring, Summer, Autumn }
+pub enum Season {
+    Winter,
+    Spring,
+    Summer,
+    Autumn,
+}
 
 /// Northern-hemisphere calendar seasons used by the desktop's local date.
 pub fn from_date(month: u8, day: u8) -> Option<Season> {
-    if !(1..=12).contains(&month) || day == 0 || day > 31 { return None; }
+    if !(1..=12).contains(&month) || day == 0 || day > 31 {
+        return None;
+    }
     Some(match month {
         12 | 1 | 2 => Season::Winter,
         3 | 4 | 5 => Season::Spring,
