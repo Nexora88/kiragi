@@ -157,8 +157,6 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
-    let mut special_day_checked = Instant::now();
-    let mut last_special_day: Option<(u16, u8, u8)> = None;
     let mut system_active = true;
     let mut paused = false;
     let mut smart_pause_enabled = false;
@@ -172,6 +170,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // lies kept for the next run.
     let mut pictures_at = 0;
     let mut picture_kept_at = 0;
+    let mut special_day_checked = Instant::now();
+    let mut last_special_day: Option<(u16, u8, u8)> = None;
     // The desktop's wallpaper layer the snow in the wallpapers goes into, found when it is first wanted.
     let mut picture_layer: Option<DesktopLayer> = None;
     // The snowball fight's room, while this player is in one.
