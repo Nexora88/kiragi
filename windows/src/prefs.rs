@@ -1,6 +1,6 @@
 use std::ffi::c_void;
-use std::time::{SystemTime, UNIX_EPOCH};
 use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use windows::Win32::Foundation::{ERROR_SUCCESS, WIN32_ERROR};
 use windows::Win32::System::Registry::{
@@ -293,7 +293,9 @@ pub fn import_profile(settings: &mut Settings) -> std::result::Result<PathBuf, S
     }
     let number = |key: &str, min: u64, max: u64| -> std::result::Result<u32, String> {
         let value = value.get(key).and_then(|v| v.as_u64()).ok_or_else(|| format!("{key} sayısal olmalı"))?;
-        if value < min || value > max { return Err(format!("{key} aralık dışında")); }
+        if value < min || value > max {
+            return Err(format!("{key} aralık dışında"));
+        }
         Ok(value as u32)
     };
     let boolean = |key: &str| -> std::result::Result<bool, String> {
@@ -302,10 +304,14 @@ pub fn import_profile(settings: &mut Settings) -> std::result::Result<PathBuf, S
     let mode_number = number("mode", 0, 3)?;
     let mode = modes::kind(mode_number).ok_or_else(|| "Bilinmeyen efekt modu".to_string())?;
     let mix = value.get("mix").and_then(|v| v.as_array()).ok_or_else(|| "mix iki mod içermeli".to_string())?;
-    if mix.len() != 2 { return Err("mix iki mod içermeli".to_string()); }
+    if mix.len() != 2 {
+        return Err("mix iki mod içermeli".to_string());
+    }
     let mix0 = mix[0].as_u64().and_then(|n| modes::kind(n as u32)).ok_or_else(|| "mix[0] geçersiz".to_string())?;
     let mix1 = mix[1].as_u64().and_then(|n| modes::kind(n as u32)).ok_or_else(|| "mix[1] geçersiz".to_string())?;
-    if mix0 == mix1 { return Err("Karışık modlar farklı olmalı".to_string()); }
+    if mix0 == mix1 {
+        return Err("Karışık modlar farklı olmalı".to_string());
+    }
     let mut next = *settings;
     next.intensity = number("intensity", 0, 100)?;
     next.opacity = number("opacity", 10, 100)?;
