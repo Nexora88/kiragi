@@ -24,6 +24,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
 use crate::halloween;
+use crate::live_weather;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -83,6 +84,7 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_LIVE_WEATHER: u32 = 259;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -264,6 +266,7 @@ pub fn run(link: Option<String>) -> Result<()> {
 
         let settings = Settings::load();
         let (commands, receiver) = mpsc::channel();
+        if settings.live_weather { live_weather::set_enabled(true, commands.clone()); }
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
@@ -477,6 +480,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
+        Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -723,6 +727,20 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_QUIT => quit(window),
         ID_UPDATES => check_for_updates(window, true),
         ID_SPONSOR => update::open(PROJECT_PAGE),
+        ID_LIVE_WEATHER => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.settings.live_weather {
+                    app.settings.live_weather = false;
+                    live_weather::set_enabled(false, app.commands.clone());
+                } else if live_weather::request_location_access() {
+                    app.settings.live_weather = true;
+                    live_weather::set_enabled(true, app.commands.clone());
+                } else {
+                    log!("location permission was denied; manual mode and wind remain unchanged");
+                }
+                app.settings.save();
+            }
+        }),
         ID_PERF_LOG => {
             if let Some(path) = crate::log::path() {
                 let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
