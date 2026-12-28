@@ -84,6 +84,7 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_MOUSE_BREAK: u32 = 260;
 const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
@@ -621,6 +622,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
+        Entry::toggle(ID_MOUSE_BREAK, "Fareyle kar parçala", settings.mouse_breaking, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -1018,6 +1020,10 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 ID_SELECTION => {
                     settings.selection = !settings.selection;
                     Command::Selection(settings.selection)
+                }
+                ID_MOUSE_BREAK => {
+                    settings.mouse_breaking = !settings.mouse_breaking;
+                    Command::MouseBreaking(settings.mouse_breaking)
                 }
                 ID_FIGHT_INVITE => {
                     if crate::fight::shown().1 {
