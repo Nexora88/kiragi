@@ -39,6 +39,12 @@ pub fn fireflies_enabled(local_hour: u8, windows_dark_mode: bool) -> bool {
     local_hour >= 20 || windows_dark_mode
 }
 
+/// Converts a microphone peak meter percentage to a bounded wind contribution.
+/// The platform adapter supplies only the instantaneous level, never audio samples.
+pub fn audio_wind_percent(level_percent: u8) -> u8 {
+    ((u16::from(level_percent.min(100)) * 15) / 100) as u8
+}
+
 /// A bounded wind suggestion based only on event counts supplied by a platform adapter.
 pub fn typing_wind_percent(keys_in_last_10_seconds: u16, quiet_seconds: u64) -> u8 {
     if quiet_seconds >= 5 {
@@ -151,6 +157,14 @@ mod tests {
         assert!(!fireflies_enabled(19, false));
         assert!(fireflies_enabled(20, false));
         assert!(fireflies_enabled(12, true));
+    }
+
+    #[test]
+    fn audio_wind_is_bounded_and_scales_peak_level() {
+        assert_eq!(audio_wind_percent(0), 0);
+        assert_eq!(audio_wind_percent(50), 7);
+        assert_eq!(audio_wind_percent(100), 15);
+        assert_eq!(audio_wind_percent(255), 15);
     }
 
     #[test]
