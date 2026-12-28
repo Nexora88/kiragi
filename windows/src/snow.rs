@@ -70,6 +70,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// Temporary wind intensity derived only from keydown event counts (0-25%).
+    TypingWind(u8),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -148,6 +150,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
+    let mut typing_wind = 0u32;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -197,7 +200,16 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 Command::Wind { wind, random } => {
                     settings.wind = wind;
                     settings.wind_random = random;
-                    let blowing = blowing(&settings);
+                    let blowing = blowing(&settings) + Wind::new(typing_wind, settings.wind.direction).vector();
+                    let now = Clock::now();
+                    screens.iter_mut().for_each(|screen| {
+                        screen.simulation.set_wind(blowing);
+                        screen.wake(now);
+                    });
+                }
+                Command::TypingWind(percent) => {
+                    typing_wind = u32::from(percent.min(25));
+                    let blowing = blowing(&settings) + Wind::new(typing_wind, settings.wind.direction).vector();
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
