@@ -25,6 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
 use crate::halloween;
+use crate::keyboard_wind;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -88,6 +89,8 @@ const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
+const ID_KEYBOARD_WIND: u32 = 261;
+const TIMER_KEYBOARD_WIND: usize = 5;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -293,6 +296,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             }
         }
         let (commands, receiver) = mpsc::channel();
+        keyboard_wind::set_enabled(settings.keyboard_wind);
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
@@ -311,6 +315,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
+        SetTimer(Some(window), TIMER_KEYBOARD_WIND, 10_000, None);
         APP.set(Some(App {
             settings,
             commands,
@@ -439,6 +444,18 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                     if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." },
                 );
             }
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_KEYBOARD_WIND => {
+            let count = keyboard_wind::take_count();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent = if app.settings.keyboard_wind {
+                        snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 })
+                    } else { 0 };
+                    send(app, Command::TypingWind(percent));
+                }
+            });
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -629,6 +646,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
+        Entry::toggle(ID_KEYBOARD_WIND, "Klavye etkinliğine göre rüzgâr", settings.keyboard_wind, true),
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
@@ -1032,6 +1050,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     Command::FightJoin
                 }
                 ID_FIGHT_LEAVE => Command::FightLeave,
+                ID_KEYBOARD_WIND => {
+                    settings.keyboard_wind = !settings.keyboard_wind;
+                    keyboard_wind::set_enabled(settings.keyboard_wind);
+                    Command::TypingWind(0)
+                }
                 ID_MAX_PERFORMANCE => {
                     settings.max_performance = !settings.max_performance;
                     Command::Performance(settings.max_performance)
