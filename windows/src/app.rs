@@ -14,8 +14,8 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Power::{POWERBROADCAST_SETTING, RegisterPowerSettingNotification};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification};
-use windows::Win32::System::SystemServices::GUID_CONSOLE_DISPLAY_STATE;
 use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::Win32::System::SystemServices::GUID_CONSOLE_DISPLAY_STATE;
 use windows::Win32::System::Threading::{CreateEventW, SetEvent};
 use windows::Win32::UI::HiDpi::{GetDpiForSystem, GetSystemMetricsForDpi};
 use windows::Win32::UI::Shell::{
@@ -433,27 +433,47 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_TIMER if wparam.0 == TIMER_SEASON => {
             APP.with_borrow_mut(|app| {
-                let Some(app) = app else { return; };
-                if !app.settings.seasonal_calendar { return; }
+                let Some(app) = app else {
+                    return;
+                };
+                if !app.settings.seasonal_calendar {
+                    return;
+                }
                 let date = unsafe { GetLocalTime() };
-                let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else { return; };
+                let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else {
+                    return;
+                };
                 let mode = snowhush_core::seasons::mode(season);
-                if app.settings.picked.pick(mode) { switch_modes(app); }
+                if app.settings.picked.pick(mode) {
+                    switch_modes(app);
+                }
             });
             LRESULT(0)
         }
         WM_TIMER if wparam.0 == TIMER_GIT_RAIN => {
             APP.with_borrow_mut(|app| {
-                let Some(app) = app else { return; };
-                if !app.settings.git_rain { return; }
-                let Some(path) = prefs::git_contributions_path() else { return; };
-                let Ok(bytes) = std::fs::read(&path) else { return; };
+                let Some(app) = app else {
+                    return;
+                };
+                if !app.settings.git_rain {
+                    return;
+                }
+                let Some(path) = prefs::git_contributions_path() else {
+                    return;
+                };
+                let Ok(bytes) = std::fs::read(&path) else {
+                    return;
+                };
                 let end = bytes.len() as u64;
-                if end <= app.git_seen_len { return; }
+                if end <= app.git_seen_len {
+                    return;
+                }
                 let start = app.git_seen_len.min(end) as usize;
                 let events = bytes[start..].iter().filter(|&&byte| byte == b'\n').count().min(8);
                 app.git_seen_len = end;
-                if events == 0 { return; }
+                if events == 0 {
+                    return;
+                }
                 let width = unsafe { GetSystemMetrics(SM_CXSCREEN) }.max(1) as f32;
                 let height = unsafe { GetSystemMetrics(SM_CYSCREEN) }.max(1) as f32;
                 let mut pieces = Vec::with_capacity(events * 8);
@@ -461,7 +481,8 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                     let x = (index as f32 * 97.0 + width * 0.23) % width;
                     let y = height * 0.72 + (index % 5) as f32 * 12.0;
                     pieces.push(snow::Piece {
-                        x, y,
+                        x,
+                        y,
                         velocity: snowhush_core::geometry::V2::new((index as f32 % 5.0 - 2.0) * 28.0, -55.0 - (index % 4) as f32 * 18.0),
                         color: [0.18, 0.82, 0.42],
                     });
@@ -923,9 +944,13 @@ unsafe fn append(menu: HMENU, entries: &[Entry]) {
 
 fn apply_seasonal_calendar(app: &mut App) {
     let date = unsafe { GetLocalTime() };
-    let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else { return; };
+    let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else {
+        return;
+    };
     let mode = snowhush_core::seasons::mode(season);
-    if app.settings.picked.pick(mode) { switch_modes(app); }
+    if app.settings.picked.pick(mode) {
+        switch_modes(app);
+    }
 }
 
 fn choose(window: HWND, chosen: u32, login: bool) {
@@ -937,7 +962,9 @@ fn choose(window: HWND, chosen: u32, login: bool) {
             if let Some(app) = app {
                 app.settings.seasonal_calendar = !app.settings.seasonal_calendar;
                 app.settings.save();
-                if app.settings.seasonal_calendar { apply_seasonal_calendar(app); }
+                if app.settings.seasonal_calendar {
+                    apply_seasonal_calendar(app);
+                }
             }
         }),
         ID_GIT_RAIN => APP.with_borrow_mut(|app| {
@@ -952,7 +979,9 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_EXPORT_PROFILE => APP.with_borrow(|app| {
             if let Some(app) = app {
                 match prefs::export_profile(&app.settings) {
-                    Ok(path) => { let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn(); }
+                    Ok(path) => {
+                        let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+                    }
                     Err(error) => log!("profile export failed: {error}"),
                 }
             }
