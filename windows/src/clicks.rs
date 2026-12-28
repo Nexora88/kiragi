@@ -84,10 +84,13 @@ pub fn set_breaking(on: bool) {
     BREAKING.store(on, Ordering::Relaxed);
     let active = on || FIGHTING.lock().is_ok_and(|areas| !areas.is_empty());
     let thread = THREAD.load(Ordering::Relaxed);
-    if active && thread == 0 { start(); }
-    else if !active && thread != 0 {
+    if active && thread == 0 {
+        start();
+    } else if !active && thread != 0 {
         THREAD.store(0, Ordering::Relaxed);
-        unsafe { let _ = PostThreadMessageW(thread, WM_QUIT, WPARAM(0), LPARAM(0)); }
+        unsafe {
+            let _ = PostThreadMessageW(thread, WM_QUIT, WPARAM(0), LPARAM(0));
+        }
     }
 }
 
@@ -123,7 +126,11 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
         if code == HC_ACTION as i32 {
             let info = &*(lparam.0 as *const MSLLHOOKSTRUCT);
             if wparam.0 as u32 == WM_LBUTTONDOWN && BREAKING.load(Ordering::Relaxed) {
-                if let Ok(mut points) = BROKEN.lock() { if points.len() < 16 { points.push((info.pt.x, info.pt.y)); } }
+                if let Ok(mut points) = BROKEN.lock() {
+                    if points.len() < 16 {
+                        points.push((info.pt.x, info.pt.y));
+                    }
+                }
                 let _ = SetEvent(HANDLE(WAKE.load(Ordering::Relaxed) as _));
             }
             match wparam.0 as u32 {
