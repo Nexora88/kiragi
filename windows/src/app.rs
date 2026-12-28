@@ -941,7 +941,6 @@ unsafe fn append(menu: HMENU, entries: &[Entry]) {
     }
 }
 
-
 fn apply_seasonal_calendar(app: &mut App) {
     let date = unsafe { GetLocalTime() };
     let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else {
