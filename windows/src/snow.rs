@@ -57,6 +57,8 @@ pub enum Command {
         wind: Wind,
         random: bool,
     },
+    /// Temporary wind intensity derived only from keydown event counts (0-25%).
+    TypingWind(u8),
     Ground(bool),
     Melt(bool),
     SnowOnWindows(bool),
@@ -70,8 +72,6 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
-    /// Temporary wind intensity derived only from keydown event counts (0-25%).
-    TypingWind(u8),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
