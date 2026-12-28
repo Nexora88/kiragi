@@ -204,10 +204,9 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     let width = (bounds.right - bounds.left).max(1) as f32;
                     let height = (bounds.bottom - bounds.top).max(1) as f32;
                     let (count, palette): (usize, &[[f32; 3]]) = match special {
-                        snowhush_core::smart::SpecialDay::April23Balloons => (
-                            24,
-                            &[[0.94, 0.12, 0.2], [0.12, 0.45, 0.92], [1.0, 0.78, 0.12], [0.96, 0.96, 0.96]],
-                        ),
+                        snowhush_core::smart::SpecialDay::April23Balloons => {
+                            (24, &[[0.94, 0.12, 0.2], [0.12, 0.45, 0.92], [1.0, 0.78, 0.12], [0.96, 0.96, 0.96]])
+                        }
                         snowhush_core::smart::SpecialDay::May19RedWhite
                         | snowhush_core::smart::SpecialDay::October29RedWhite => {
                             (20, &[[0.92, 0.08, 0.16], [0.98, 0.98, 0.98]])
@@ -219,11 +218,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                         let x = width * (index as f32 + 1.0) / (count as f32 + 1.0);
                         let y = height * 0.34 + (index % 4) as f32 * 12.0;
                         let velocity = V2::new((index as f32 % 7.0 - 3.0) * 24.0, -70.0 - (index % 5) as f32 * 18.0);
-                        pieces.push(ScatterPiece {
-                            position: V2::new(x, y),
-                            velocity,
-                            color: palette[index % palette.len()],
-                        });
+                        pieces.push(ScatterPiece { position: V2::new(x, y), velocity, color: palette[index % palette.len()] });
                     }
                     screen.simulation.scatter(&pieces);
                     screen.wake(Clock::now());
