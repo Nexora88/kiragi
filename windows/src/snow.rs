@@ -271,9 +271,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     }
                 }
                 Command::Weather(effect) => {
-                    let modes = effect.and_then(|value| value.mode)
-                        .map(|mode| vec![mode])
-                        .unwrap_or_else(|| settings.picked.modes());
+                    let modes = effect.and_then(|value| value.mode).map(|mode| vec![mode]).unwrap_or_else(|| settings.picked.modes());
                     let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings));
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
