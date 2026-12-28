@@ -2,9 +2,9 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 
-use windows::Win32::Media::Audio::{eCapture, eConsole, IAudioMeterInformation, IMMDeviceEnumerator, MMDeviceEnumerator};
-use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize};
 use crate::log;
+use windows::Win32::Media::Audio::{IAudioMeterInformation, IMMDeviceEnumerator, MMDeviceEnumerator, eCapture, eConsole};
+use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize};
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static RUNNING: AtomicBool = AtomicBool::new(false);
@@ -16,7 +16,9 @@ pub fn set_enabled(on: bool) {
         LEVEL.store(0, Ordering::Relaxed);
         return;
     }
-    if RUNNING.swap(true, Ordering::Relaxed) { return; }
+    if RUNNING.swap(true, Ordering::Relaxed) {
+        return;
+    }
     if std::thread::Builder::new().name("microphone-level".into()).spawn(run).is_err() {
         RUNNING.store(false, Ordering::Relaxed);
         ENABLED.store(false, Ordering::Relaxed);
@@ -46,18 +48,20 @@ fn run() {
         log!("microphone peak meter unavailable; check Windows microphone privacy permissions and the default input device");
         ENABLED.store(false, Ordering::Relaxed);
         LEVEL.store(0, Ordering::Relaxed);
-        unsafe { CoUninitialize(); }
+        unsafe {
+            CoUninitialize();
+        }
         RUNNING.store(false, Ordering::Relaxed);
         return;
     };
     while ENABLED.load(Ordering::Relaxed) {
-        let percent = unsafe { meter.GetPeakValue() }
-            .map(|value| (value.clamp(0.0, 1.0) * 100.0).round() as u32)
-            .unwrap_or(0);
+        let percent = unsafe { meter.GetPeakValue() }.map(|value| (value.clamp(0.0, 1.0) * 100.0).round() as u32).unwrap_or(0);
         LEVEL.store(percent.min(100), Ordering::Relaxed);
         std::thread::sleep(Duration::from_millis(100));
     }
     LEVEL.store(0, Ordering::Relaxed);
-    unsafe { CoUninitialize(); }
+    unsafe {
+        CoUninitialize();
+    }
     RUNNING.store(false, Ordering::Relaxed);
 }
