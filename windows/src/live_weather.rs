@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use windows::Devices::Geolocation::{GeolocationAccessStatus, Geolocator, PositionAccuracy};
+use windows::Devices::Geolocation::{GeolocationAccessStatus, Geolocator};
 use windows::Win32::Networking::WinHttp::IWinHttpRequest;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CLSIDFromProgID, CoCreateInstance};
 use windows::Win32::System::Variant::VARIANT;
@@ -76,7 +76,7 @@ fn run(sender: Sender<Command>) {
 
 fn fetch_effect() -> windows::core::Result<Option<Effect>> {
     let locator = Geolocator::new()?;
-    locator.SetDesiredAccuracy(PositionAccuracy::Default)?;
+    locator.SetDesiredAccuracyInMeters(1_000u32)?;
     let position = locator.GetGeopositionAsync()?.join()?;
     let basic = position.Coordinate()?.Point()?.Position()?;
     let latitude = basic.Latitude;
