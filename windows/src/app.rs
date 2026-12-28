@@ -25,6 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
 use crate::halloween;
+use crate::live_weather;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -88,6 +89,7 @@ const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
+const ID_LIVE_WEATHER: u32 = 259;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -293,6 +295,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             }
         }
         let (commands, receiver) = mpsc::channel();
+        if settings.live_weather { live_weather::set_enabled(true, commands.clone()); }
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
@@ -621,6 +624,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
+        Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -926,6 +930,20 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 }
             });
         }
+        ID_LIVE_WEATHER => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.settings.live_weather {
+                    app.settings.live_weather = false;
+                    live_weather::set_enabled(false, app.commands.clone());
+                } else if live_weather::request_location_access() {
+                    app.settings.live_weather = true;
+                    live_weather::set_enabled(true, app.commands.clone());
+                } else {
+                    log!("location permission was denied; manual mode and wind remain unchanged");
+                }
+                app.settings.save();
+            }
+        }),
         ID_LOGIN => {
             let status = prefs::set_opens_at_login(!login);
             log!("open at login {}: {status:?}", !login);
