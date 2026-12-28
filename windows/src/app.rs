@@ -353,6 +353,10 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             refresh_icon(window);
             LRESULT(0)
         }
+        WM_SETTINGCHANGE => {
+            refresh_icon(window);
+            unsafe { DefWindowProcW(window, message, wparam, lparam) }
+        }
         WM_TIMER if wparam.0 == TIMER_APP_PROFILE => {
             let process = crate::tracker::foreground_process_name();
             let detected = snowhush_core::smart::desktop_app_profile(&process);
@@ -372,10 +376,6 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                 app.active_profile = next;
             });
             LRESULT(0)
-        }
-        WM_SETTINGCHANGE => {
-            refresh_icon(window);
-            unsafe { DefWindowProcW(window, message, wparam, lparam) }
         }
         WM_UPDATE => {
             let finished = UPDATES.lock().map(|mut updates| std::mem::take(&mut *updates)).unwrap_or_default();
@@ -513,6 +513,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
+        Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
     ]);
     if !store::packaged() {
         options.push(Entry::item(ID_UPDATES, tr("updates"), false, true));
@@ -878,6 +879,10 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     Command::FightJoin
                 }
                 ID_FIGHT_LEAVE => Command::FightLeave,
+                ID_SMART_PROFILES => {
+                    settings.smart_profiles = !settings.smart_profiles;
+                    Command::Intensity(settings.intensity as f32 / 100.0)
+                }
                 ID_MAX_PERFORMANCE => {
                     settings.max_performance = !settings.max_performance;
                     Command::Performance(settings.max_performance)
