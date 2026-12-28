@@ -1,12 +1,12 @@
 #![windows_subsystem = "windows"]
 
 mod app;
-mod live_weather;
 mod clicks;
 mod desktop;
 mod fight;
 mod fonts;
 mod halloween;
+mod live_weather;
 mod light;
 mod log;
 mod menu;
