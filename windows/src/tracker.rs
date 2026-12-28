@@ -811,6 +811,14 @@ pub fn class_name(window: HWND) -> String {
     String::from_utf16_lossy(&buffer[..length])
 }
 
+pub fn foreground_process_name() -> String {
+    let window = unsafe { GetForegroundWindow() };
+    if window.is_invalid() { return String::new(); }
+    let mut process = 0u32;
+    unsafe { GetWindowThreadProcessId(window, Some(&mut process)); }
+    if process == 0 { String::new() } else { process_name(process) }
+}
+
 pub fn process_name(process: u32) -> String {
     unsafe {
         let Ok(handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) else { return format!("pid {process}") };
