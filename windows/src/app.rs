@@ -450,9 +450,7 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             let count = keyboard_wind::take_count();
             APP.with_borrow(|app| {
                 if let Some(app) = app {
-                    let percent = if app.settings.keyboard_wind {
-                        snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 })
-                    } else { 0 };
+                    let percent = if app.settings.keyboard_wind { snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 }) } else { 0 };
                     send(app, Command::TypingWind(percent));
                 }
             });
