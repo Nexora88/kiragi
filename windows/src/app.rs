@@ -24,6 +24,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
 use crate::halloween;
+use crate::audio_level;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -83,6 +84,8 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_AUDIO_RESPONSE: u32 = 258;
+const TIMER_AUDIO_RESPONSE: usize = 10;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -263,6 +266,7 @@ pub fn run(link: Option<String>) -> Result<()> {
         TASKBAR_CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")), Ordering::Relaxed);
 
         let settings = Settings::load();
+        audio_level::set_enabled(settings.audio_response);
         let (commands, receiver) = mpsc::channel();
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
@@ -281,6 +285,7 @@ pub fn run(link: Option<String>) -> Result<()> {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
+        if settings.audio_response { SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None); }
         APP.set(Some(App { settings, commands, wake, snow, icon, emblem, light, locked: false, display_off: false, away: false, update: None }));
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
@@ -347,6 +352,16 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
         }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_AUDIO_RESPONSE => {
+            let level = audio_level::level_percent();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent = if app.settings.audio_response { snowhush_core::smart::audio_wind_percent(level) } else { 0 };
+                    send(app, Command::AudioWind(percent));
+                }
+            });
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -485,6 +500,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
+        Entry::toggle(ID_AUDIO_RESPONSE, "Mikrofon seviyesi tepkisi", settings.audio_response, true),
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
@@ -723,6 +739,24 @@ fn choose(window: HWND, chosen: u32, login: bool) {
         ID_QUIT => quit(window),
         ID_UPDATES => check_for_updates(window, true),
         ID_SPONSOR => update::open(PROJECT_PAGE),
+        ID_AUDIO_RESPONSE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.settings.audio_response {
+                    app.settings.audio_response = false;
+                    audio_level::set_enabled(false);
+                    unsafe { let _ = KillTimer(Some(window), TIMER_AUDIO_RESPONSE); }
+                    send(app, Command::AudioWind(0));
+                } else {
+                    let answer = unsafe { MessageBoxW(Some(window), w!("Kırağı mikrofonun yalnızca anlık ses seviyesini okuyacak. Ses kaydedilmeyecek, saklanmayacak veya gönderilmeyecek. Devam etmek istiyor musun?"), w!("Mikrofon izni"), MB_YESNO | MB_ICONWARNING) };
+                    if answer == IDYES {
+                        app.settings.audio_response = true;
+                        audio_level::set_enabled(true);
+                        unsafe { SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None); }
+                    }
+                }
+                app.settings.save();
+            }
+        }),
         ID_PERF_LOG => {
             if let Some(path) = crate::log::path() {
                 let _ = std::process::Command::new("notepad.exe").arg(path).spawn();
