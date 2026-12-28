@@ -70,6 +70,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// A fresh weather effect, or None to restore manual settings.
+    Weather(Option<snowhush_core::weather::Effect>),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -148,6 +150,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
+    let mut weather_effect: Option<snowhush_core::weather::Effect> = None;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -197,10 +200,23 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 Command::Wind { wind, random } => {
                     settings.wind = wind;
                     settings.wind_random = random;
-                    let blowing = blowing(&settings);
+                    let blowing = weather_effect.map(|effect| effect.wind.vector()).unwrap_or_else(|| blowing(&settings));
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
+                        screen.wake(now);
+                    });
+                }
+                Command::Weather(effect) => {
+                    weather_effect = effect;
+                    let modes = effect.and_then(|value| value.mode)
+                        .map(|mode| vec![mode])
+                        .unwrap_or_else(|| settings.picked.modes());
+                    let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings));
+                    let now = Clock::now();
+                    screens.iter_mut().for_each(|screen| {
+                        screen.simulation.set_modes(&modes);
+                        screen.simulation.set_wind(wind);
                         screen.wake(now);
                     });
                 }
