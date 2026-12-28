@@ -75,9 +75,12 @@ fn run(sender: Sender<Command>) {
     RUNNING.store(false, Ordering::Relaxed);
 }
 
+fn invalid_response() -> windows::core::Error {
+    windows::core::Error::new(windows::core::HRESULT(0x80004005u32 as i32), "Invalid Open-Meteo response")
+}
+
 fn fetch_effect() -> windows::core::Result<Option<Effect>> {
     let locator = Geolocator::new()?;
-    locator.SetDesiredAccuracyInMeters(1_000u32)?;
     let position = locator.GetGeopositionAsync()?.join()?;
     let basic = position.Coordinate()?.Point()?.Position()?;
     let latitude = basic.Latitude;
@@ -102,8 +105,8 @@ fn fetch_effect() -> windows::core::Result<Option<Effect>> {
         }
     }
     let response = unsafe { request.ResponseText()? }.to_string();
-    let json: serde_json::Value = serde_json::from_str(&response).map_err(|_| windows::core::Error::from_win32())?;
-    let current = json.get("current").ok_or_else(windows::core::Error::from_win32)?;
+    let json: serde_json::Value = serde_json::from_str(&response).map_err(|_| invalid_response())?;
+    let current = json.get("current").ok_or_else(invalid_response)?;
     let number = |key: &str| current.get(key).and_then(|value| value.as_f64());
     let weather_code = number("weather_code").ok_or_else(windows::core::Error::from_win32)? as u16;
     let precipitation_mm = number("precipitation").ok_or_else(windows::core::Error::from_win32)? as f32;
