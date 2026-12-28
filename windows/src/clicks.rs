@@ -121,7 +121,7 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
                 let _ = SetEvent(HANDLE(WAKE.load(Ordering::Relaxed) as _));
             }
             match wparam.0 as u32 {
-                WM_LBUTTONDOWN if GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 && fighting_desktop_at(info.pt) =>
+                WM_LBUTTONDOWN if GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 && fighting_desktop_at(info.pt) => {
                     if let Ok(mut taken) = TAKEN.lock() {
                         taken.push((info.pt.x, info.pt.y));
                     }
