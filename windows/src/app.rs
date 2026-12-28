@@ -494,7 +494,6 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
-        Entry::toggle(ID_KEYBOARD_WIND, "Klavye etkinliğine göre rüzgâr", settings.keyboard_wind, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -503,6 +502,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
+        Entry::toggle(ID_KEYBOARD_WIND, "Klavye etkinliğine göre rüzgâr", settings.keyboard_wind, true),
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
@@ -854,11 +854,6 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     settings.selection = !settings.selection;
                     Command::Selection(settings.selection)
                 }
-                ID_KEYBOARD_WIND => {
-                    settings.keyboard_wind = !settings.keyboard_wind;
-                    keyboard_wind::set_enabled(settings.keyboard_wind);
-                    Command::TypingWind(0)
-                }
                 ID_FIGHT_INVITE => {
                     if crate::fight::shown().1 {
                         crate::fight::notice(tr("fight.copied"));
@@ -872,6 +867,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     Command::FightJoin
                 }
                 ID_FIGHT_LEAVE => Command::FightLeave,
+                ID_KEYBOARD_WIND => {
+                    settings.keyboard_wind = !settings.keyboard_wind;
+                    keyboard_wind::set_enabled(settings.keyboard_wind);
+                    Command::TypingWind(0)
+                }
                 ID_MAX_PERFORMANCE => {
                     settings.max_performance = !settings.max_performance;
                     Command::Performance(settings.max_performance)
