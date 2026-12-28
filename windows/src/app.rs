@@ -314,8 +314,8 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
-        SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
         SetTimer(Some(window), TIMER_KEYBOARD_WIND, 10_000, None);
+        SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
         APP.set(Some(App {
             settings,
             commands,
@@ -420,6 +420,16 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             check_for_updates(window, false);
             LRESULT(0)
         }
+        WM_TIMER if wparam.0 == TIMER_KEYBOARD_WIND => {
+            let count = keyboard_wind::take_count();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent = if app.settings.keyboard_wind { snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 }) } else { 0 };
+                    send(app, Command::TypingWind(percent));
+                }
+            });
+            LRESULT(0)
+        }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
             LRESULT(0)
@@ -444,16 +454,6 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                     if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." },
                 );
             }
-            LRESULT(0)
-        }
-        WM_TIMER if wparam.0 == TIMER_KEYBOARD_WIND => {
-            let count = keyboard_wind::take_count();
-            APP.with_borrow(|app| {
-                if let Some(app) = app {
-                    let percent = if app.settings.keyboard_wind { snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 }) } else { 0 };
-                    send(app, Command::TypingWind(percent));
-                }
-            });
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
