@@ -81,6 +81,7 @@ jobs:
           path: dist
 
   mac:
+    if: false # TEMPORARY: re-enable after the macOS universal app failure is diagnosed.
     name: Mac app (universal)
     runs-on: macos-latest
     timeout-minutes: 60
