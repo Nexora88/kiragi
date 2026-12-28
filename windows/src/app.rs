@@ -24,8 +24,8 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
-use crate::halloween;
 use crate::audio_level;
+use crate::halloween;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -332,7 +332,9 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             update: None,
         }));
         audio_level::set_enabled(settings.audio_response);
-        if settings.audio_response { SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None); }
+        if settings.audio_response {
+            SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None);
+        }
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
