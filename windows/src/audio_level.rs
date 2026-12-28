@@ -3,7 +3,11 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 
 use crate::log;
-use wasapi::{DeviceEnumerator, Direction};
+use windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation;
+use windows::Win32::Media::Audio::{eCapture, eConsole, IMMDeviceEnumerator, MMDeviceEnumerator};
+use windows::Win32::System::Com::{
+    CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
+};
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static RUNNING: AtomicBool = AtomicBool::new(false);
@@ -18,7 +22,11 @@ pub fn set_enabled(on: bool) {
     if RUNNING.swap(true, Ordering::Relaxed) {
         return;
     }
-    if std::thread::Builder::new().name("microphone-level".into()).spawn(run).is_err() {
+    if std::thread::Builder::new()
+        .name("microphone-level".into())
+        .spawn(run)
+        .is_err()
+    {
         RUNNING.store(false, Ordering::Relaxed);
         ENABLED.store(false, Ordering::Relaxed);
         log!("microphone level worker could not start");
@@ -31,31 +39,33 @@ pub fn level_percent() -> u8 {
 }
 
 fn run() {
-    if wasapi::initialize_mta().is_err() {
+    let initialized = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
+    if !initialized {
         log!("microphone level COM initialization failed");
         ENABLED.store(false, Ordering::Relaxed);
         RUNNING.store(false, Ordering::Relaxed);
         return;
     }
 
-    let meter = DeviceEnumerator::new()
-        .and_then(|enumerator| enumerator.get_default_device(Direction::Capture))
-        .and_then(|device| device.get_audiometerinformation());
+    let meter = unsafe {
+        CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            .and_then(|enumerator| enumerator.GetDefaultAudioEndpoint(eCapture, eConsole))
+            .and_then(|device| device.Activate::<IAudioMeterInformation>(CLSCTX_ALL, None))
+    };
 
     let Ok(meter) = meter else {
         log!("microphone peak meter unavailable; check Windows microphone privacy permissions and the default input device");
         ENABLED.store(false, Ordering::Relaxed);
         LEVEL.store(0, Ordering::Relaxed);
         unsafe {
-            wasapi::deinitialize();
+            CoUninitialize();
         }
         RUNNING.store(false, Ordering::Relaxed);
         return;
     };
 
     while ENABLED.load(Ordering::Relaxed) {
-        let percent = meter
-            .get_peak_value()
+        let percent = unsafe { meter.GetPeakValue() }
             .map(|value| (value.clamp(0.0, 1.0) * 100.0).round() as u32)
             .unwrap_or(0);
         LEVEL.store(percent.min(100), Ordering::Relaxed);
@@ -65,7 +75,7 @@ fn run() {
     LEVEL.store(0, Ordering::Relaxed);
     drop(meter);
     unsafe {
-        wasapi::deinitialize();
+        CoUninitialize();
     }
     RUNNING.store(false, Ordering::Relaxed);
 }
