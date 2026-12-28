@@ -28,11 +28,14 @@ static WAKE: AtomicIsize = AtomicIsize::new(0);
 static THREAD: AtomicU32 = AtomicU32::new(0);
 /// Clicks taken, in physical pixels on the shared desktop, for the snow's loop to throw.
 static TAKEN: Mutex<Vec<(i32, i32)>> = Mutex::new(Vec::new());
+/// Ordinary clicks collected for the optional snow-breaking effect; never consumed by the hook.
+static BREAKING: AtomicBool = AtomicBool::new(false);
+static BROKEN: Mutex<Vec<(i32, i32)>> = Mutex::new(Vec::new());
 
 /// The displays a fight is on now, telling the snow's loop through `wake`: the hook is set while there are any and taken
 /// away once there are none.
 pub fn follow(fighting: Vec<RECT>, wake: isize) {
-    let on = !fighting.is_empty();
+    let on = !fighting.is_empty() || BREAKING.load(Ordering::Relaxed);
     if let Ok(mut areas) = FIGHTING.lock() {
         *areas = fighting;
     }
@@ -70,6 +73,23 @@ fn start() {
     });
 }
 
+/// Enables click-to-scatter. The low-level hook observes clicks but never suppresses them.
+pub fn set_breaking(on: bool) {
+    BREAKING.store(on, Ordering::Relaxed);
+    let active = on || FIGHTING.lock().is_ok_and(|areas| !areas.is_empty());
+    let thread = THREAD.load(Ordering::Relaxed);
+    if active && thread == 0 { start(); }
+    else if !active && thread != 0 {
+        THREAD.store(0, Ordering::Relaxed);
+        unsafe { let _ = PostThreadMessageW(thread, WM_QUIT, WPARAM(0), LPARAM(0)); }
+    }
+}
+
+/// Ordinary left-click positions collected for snow scattering.
+pub fn take_breaks() -> Vec<(i32, i32)> {
+    BROKEN.lock().map(|mut points| std::mem::take(&mut *points)).unwrap_or_default()
+}
+
 /// The Ctrl-clicks taken since this was last asked.
 pub fn take() -> Vec<(i32, i32)> {
     TAKEN.lock().map(|mut taken| std::mem::take(&mut *taken)).unwrap_or_default()
@@ -96,8 +116,12 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
     unsafe {
         if code == HC_ACTION as i32 {
             let info = &*(lparam.0 as *const MSLLHOOKSTRUCT);
+            if wparam.0 as u32 == WM_LBUTTONDOWN && BREAKING.load(Ordering::Relaxed) {
+                if let Ok(mut points) = BROKEN.lock() { if points.len() < 16 { points.push((info.pt.x, info.pt.y)); } }
+                let _ = SetEvent(HANDLE(WAKE.load(Ordering::Relaxed) as _));
+            }
             match wparam.0 as u32 {
-                WM_LBUTTONDOWN if GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 && fighting_desktop_at(info.pt) => {
+                WM_LBUTTONDOWN if GetAsyncKeyState(VK_CONTROL.0 as i32) < 0 && fighting_desktop_at(info.pt) =>
                     if let Ok(mut taken) = TAKEN.lock() {
                         taken.push((info.pt.x, info.pt.y));
                     }
