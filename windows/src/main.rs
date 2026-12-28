@@ -1,12 +1,12 @@
 #![windows_subsystem = "windows"]
 
 mod app;
-mod audio_level;
 mod clicks;
 mod desktop;
 mod fight;
 mod fonts;
 mod halloween;
+mod audio_level;
 mod light;
 mod log;
 mod menu;
