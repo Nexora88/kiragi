@@ -313,8 +313,8 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
         if !store::packaged() {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
-        SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
         SetTimer(Some(window), TIMER_KEYBOARD_WIND, 10_000, None);
+        SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
         APP.set(Some(App {
             settings,
