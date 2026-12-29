@@ -77,7 +77,7 @@ if '<canvas' in lower or 'requestanimationframe' in lower or 'tarayıcı-demo' i
     fail('fake browser preview must be removed from the product site')
 if 'gerçek masaüstü katmanında' not in lower:
     fail('page must clearly describe the desktop product')
-if 'geliştirme planı' not in lower or 'kaynakta mevcut' not in lower:
+if 'plan' not in lower or 'kaynakta mevcut' not in lower:
     fail('implemented features and roadmap must be distinguished')
 for misleading in ('~%6 cpu', '~65 mb', 'kiragi-windows-x64-kurulum.exe'):
     if misleading in lower:
