@@ -63,7 +63,7 @@ pub fn take_count() -> u16 {
 
 unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code >= 0 && ENABLED.load(Ordering::Relaxed) && matches!(wparam.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN) {
-        let _ = COUNT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| Some(value.saturating_add(1)));
+        let _ = COUNT.try_update(Ordering::Relaxed, Ordering::Relaxed, |value| Some(value.saturating_add(1)));
     }
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
 }
