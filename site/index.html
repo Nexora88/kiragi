@@ -112,7 +112,7 @@
 (()=> {
  const canvas=document.getElementById('kiragi-demo-canvas'); if(!canvas) return;
  const ctx=canvas.getContext('2d'); if(!ctx) return;
- const modes=['snow','rain','leaves','blossom']; let mode='snow', intensity=55, wind=25, paused=false, particles=[],w=0,h=0,last=0;
+ const modes=['snow','rain','leaves','blossom']; let mode='snow', intensity=55, wind=25, paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches, particles=[],w=0,h=0,last=0;
  const colors={snow:'#f4fbff',rain:'#a9d9eb',leaves:'#c98b4c',blossom:'#f3b5c8'};
  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);particles=[];}
  new ResizeObserver(resize).observe(canvas); resize();
@@ -133,7 +133,7 @@
  const i=document.getElementById('demo-intensity'),v=document.getElementById('demo-wind');
  i.addEventListener('input',()=>{intensity=+i.value;document.getElementById('demo-intensity-value').textContent=intensity+'%';});
  v.addEventListener('input',()=>{wind=+v.value;document.getElementById('demo-wind-value').textContent=wind+'%';});
- document.getElementById('demo-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';});
+ const pauseButton=document.getElementById('demo-pause');pauseButton.setAttribute('aria-pressed',String(paused));pauseButton.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';pauseButton.addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';});
 })();
 </script>
 </body>
