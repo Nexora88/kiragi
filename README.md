@@ -93,7 +93,7 @@ python scripts/check-branding.py
 
 **Geliştirici:** Ahmet Eymen Bakraç.
 
-Kırağı bağımsız olarak geliştirilen, ücretsiz ve ticari olmayan bir hobi/topluluk projesidir. Kaynak kodu incelenebilir ve katkılara açıktır; ancak bu durum ticari kullanım izni vermez. Proje, PolyForm Noncommercial License 1.0.0 koşullarına tabidir.
+Kırağı bağımsız olarak geliştirilen, ücretsiz ve ticari olmayan bir hobi/topluluk projesidir. Kaynak kodu açık biçimde yayımlanır, incelenebilir ve katkılara açıktır; ancak bu durum ticari kullanım izni vermez. Proje, PolyForm Noncommercial License 1.0.0 koşullarına tabidir.
 
 ## Kaynak ve lisans
 
