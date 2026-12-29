@@ -114,3 +114,7 @@
 "wind.breeze" = "Breeze";
 "wind.poyraz" = "Poyraz";
 "performance.report" = "Open performance report";
+
+/* Kırağı's tray control center and attribution. */
+"control.center" = "Kırağı Control Center";
+"developer" = "Developed by Ahmet Eymen Bakraç";
