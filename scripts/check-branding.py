@@ -34,7 +34,7 @@ checks = {
     "Legacy registry uninstall key is preserved": r'Uninstall\\Snowhush' in install,
     "New Start menu shortcut is Kırağı": 'programs.join("Kırağı.lnk")' in install,
     "Windows executable embeds the Kırağı icon asset": 'const ICON: &str = "assets/icon-256.png";' in build,
-    "Windows file metadata identifies Kırağı": '("ProductName", "Kırağı")' in build and '("CompanyName", "Nexora88")' in build and '("InternalName", "Kiragi")' in build,
+    "Windows file metadata identifies Kırağı": '("ProductName", "Kırağı")' in build and '("CompanyName", "Ahmet Eymen Bakraç")' in build and '("InternalName", "Kiragi")' in build,
     "Windows executable manifest uses Kırağı identity": 'name="Nexora88.Kiragi"' in build,
     "MSIX visible name is Kırağı": '<DisplayName>Kırağı</DisplayName>' in manifest,
     "Turkish locale has every English key": set(keys(en)) == set(keys(tr)),
@@ -63,6 +63,10 @@ checks = {
     "macOS support entry opens the Kırağı repository": 'https://github.com/Nexora88/kis-ruhu' in mac_app,
     "README documents the New Year countdown": "son 10 saniyede geri sayım" in readme,
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
+    "README describes the source as openly published": "Kaynak kodu açık" in readme,
+    "Tray menu identifies the Kırağı control center": 'Entry::Header(tr("control.center").to_string())' in app and '"control.center" = "Kırağı Kontrol Merkezi"' in tr,
+    "Tray menu credits the developer": 'Entry::Header(tr("developer").to_string())' in app and '"developer" = "Geliştiren: Ahmet Eymen Bakraç"' in tr,
+    "Installed-app publisher identifies the developer": 'w!("Publisher"), "Ahmet Eymen Bakraç"' in install,
 }
 
 failed = [name for name, passed in checks.items() if not passed]
