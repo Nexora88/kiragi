@@ -56,12 +56,17 @@ if 'name="viewport"' not in html:
     fail("responsive viewport metadata is missing")
 if "prefers-reduced-motion" not in html:
     fail("reduced-motion accessibility rule is missing")
-for phrase in ("AÇIK KAYNAK", "BAĞIMSIZ", "Kaynak kod", "Sürümleri"):
+for phrase in ("KAYNAK KODU AÇIK", "BAĞIMSIZ", "Kaynak kod", "Sürümleri", "Ahmet Eymen Bakraç", "PolyForm Noncommercial License 1.0.0", "https://github.com/mbezruchko/Snowhush"):
     if phrase.casefold() not in html.casefold():
         fail(f"missing product identity or project access: {phrase}")
-for section_id in ("yaklasim", "ozellikler", "indir"):
+for section_id in ("tarayici-demo", "yaklasim", "ozellikler", "indir", "hakkinda"):
     if section_id not in parser.ids:
         fail(f"missing primary page section: {section_id}")
+if 'id="kiragi-demo-canvas"' not in html or 'data-mode="snow"' not in html or 'id="demo-intensity"' not in html or 'id="demo-wind"' not in html:
+    fail("interactive browser preview controls are incomplete")
+if "masaüstü uygulamasının gerçek görüntüsü" not in html:
+    fail("browser preview must be clearly distinguished from real app screenshots")
+
 for forbidden in ("Trakya", "Edirne", "Meriç", "Selimiye", "Indiana"):
     if forbidden.casefold() in html.casefold():
         fail(f"regional or reference-project branding must not appear: {forbidden}")
