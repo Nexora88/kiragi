@@ -54,6 +54,8 @@ pub struct Settings {
     pub welcomed: bool,
     /// Unix seconds of the first run, or 0 for an install older than the stamp.
     pub installed_at: u32,
+    /// Opt-in Windows approximate location and Open-Meteo weather adapter.
+    pub live_weather: bool,
     pub halloween: Choice,
     pub new_year: Choice,
     /// Explicitly opted-in microphone peak-level response; never records audio.
@@ -121,6 +123,7 @@ impl Settings {
             smart_profiles: read(w!("smartProfiles")).is_some_and(|v| v != 0),
             welcomed,
             installed_at,
+            live_weather: read(w!("liveWeather")).is_some_and(|v| v != 0),
             halloween: Choice { on: read(w!("halloweenOn")).is_some_and(|v| v != 0), skipped: read(w!("halloweenSkipped")).unwrap_or(0) },
             new_year: Choice { on: read(w!("newYearOn")).is_some_and(|v| v != 0), skipped: read(w!("newYearSkipped")).unwrap_or(0) },
             audio_response: read(w!("audioResponse")).is_some_and(|v| v != 0),
@@ -150,6 +153,7 @@ impl Settings {
         write(w!("seasonalCalendar"), self.seasonal_calendar as u32);
         write(w!("gitRain"), self.git_rain as u32);
         write(w!("welcomed"), self.welcomed as u32);
+        write(w!("liveWeather"), self.live_weather as u32);
         write(w!("installedAt"), self.installed_at);
         write(w!("smartProfiles"), self.smart_profiles as u32);
         write(w!("halloweenOn"), self.halloween.on as u32);

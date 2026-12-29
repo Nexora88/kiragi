@@ -9,6 +9,7 @@ mod fonts;
 mod halloween;
 mod keyboard_wind;
 mod light;
+mod live_weather;
 mod log;
 mod menu;
 mod metrics;

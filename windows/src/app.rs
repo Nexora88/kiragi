@@ -28,6 +28,7 @@ use windows::core::{PCWSTR, Result, w};
 use crate::audio_level;
 use crate::halloween;
 use crate::keyboard_wind;
+use crate::live_weather;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -94,6 +95,7 @@ const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
 const ID_AUDIO_RESPONSE: u32 = 258;
 const TIMER_AUDIO_RESPONSE: usize = 10;
+const ID_LIVE_WEATHER: u32 = 259;
 const ID_SMART_PROFILES: u32 = 262;
 const TIMER_APP_PROFILE: usize = 6;
 const ID_KEYBOARD_WIND: u32 = 261;
@@ -314,6 +316,9 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
         keyboard_wind::set_enabled(settings.keyboard_wind);
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
+        if settings.live_weather {
+            live_weather::set_enabled(true, commands.clone());
+        }
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
         let emblem = Emblem::of(&settings);
         let light = light_taskbar();
@@ -763,6 +768,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
         Entry::toggle(ID_FULL_SCREEN, tr("full_screen"), settings.over_full_screen, !settings.behind_windows),
         Entry::toggle(ID_TASKBAR, tr("taskbar"), settings.behind_taskbar, true),
+        Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_AUDIO_RESPONSE, "Mikrofon seviyesi tepkisi", settings.audio_response, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
@@ -1144,6 +1150,20 @@ fn choose(window: HWND, chosen: u32, login: bool) {
             let status = prefs::set_opens_at_login(!login);
             log!("open at login {}: {status:?}", !login);
         }
+        ID_LIVE_WEATHER => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.settings.live_weather {
+                    app.settings.live_weather = false;
+                    live_weather::set_enabled(false, app.commands.clone());
+                } else if live_weather::request_location_access() {
+                    app.settings.live_weather = true;
+                    live_weather::set_enabled(true, app.commands.clone());
+                } else {
+                    log!("location permission was denied; manual mode and wind remain unchanged");
+                }
+                app.settings.save();
+            }
+        }),
         ID_HALLOWEEN | ID_NEW_YEAR => {
             APP.with_borrow_mut(|app| {
                 let Some(app) = app else { return };
