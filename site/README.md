@@ -1,6 +1,6 @@
 # Kırağı web sayfası
 
-Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır.
+Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır. Vercel projesinde Framework `Other`, Root Directory `site`, Build Command boş ve Output Directory `.` olmalıdır.
 
 ## Vercel
 
@@ -10,13 +10,13 @@ Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır
 - Output Directory: boş (root'taki statik dosyalar)
 - Production branch: `main`
 
-Her GitHub sürümünde `site/index.html` içindeki GitHub Releases bağlantıları aynı kalır. Release iş akışı şu dosyaları üretir:
+Her GitHub sürümünde `site/index.html` içindeki `releases/latest/download/` bağlantıları aynı kalır. Release iş akışı Windows ve Linux paketlerini üretir; macOS CI derlemesi şu anda Release varlığı olarak yayımlanmaz:
 
 - `Kiragi-Windows-x64-Kurulum.exe`
 - `Kiragi-Windows-x64-Portable.zip`
 - `Kiragi-Windows-x64.msix`
 
-Web sayfası indirme bağlantılarını `releases/latest/download/` üzerinden verir. Henüz ilk sürüm yayımlanmadıysa doğrudan dosya bağlantıları henüz çalışmayabilir.
+Web sayfası indirme bağlantılarını `releases/latest/download/` üzerinden verir. Yeni bir sürüm yayımlandığında bağlantılar otomatik olarak en son kararlı sürüme yönelir.
 
 ## Ürün doğruluğu
 
