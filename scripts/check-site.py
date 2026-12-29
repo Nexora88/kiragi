@@ -66,6 +66,16 @@ if 'name="viewport"' not in html:
 if "prefers-reduced-motion" not in html:
     fail("reduced-motion accessibility rule is missing")
 
+for phrase in ("Mikrofon girişinin anlık seviyesi", "müzik dosyalarını doğrudan analiz etmez", "Canlı hava durumu", "Odak ve mola araçları", "Akıllı uygulama profilleri", "Yol haritası"):
+    if phrase not in html:
+        fail(f"missing or misleading feature disclosure: {phrase}")
+if "privacy.html" not in html or not (SITE / "privacy.html").is_file():
+    fail("privacy page link or document is missing")
+privacy = (SITE / "privacy.html").read_text(encoding="utf-8")
+for phrase in ("Open-Meteo", "Ses örnekleri yakalanmaz", "müzik uygulamalarını analiz etmez"):
+    if phrase not in privacy:
+        fail(f"privacy disclosure is missing: {phrase}")
+
 for href in parser.hrefs:
     if href.startswith(("/", "./")):
         target = SITE / href.lstrip("/")
