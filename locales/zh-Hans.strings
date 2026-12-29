@@ -108,3 +108,7 @@
 "wind.breeze" = "微风";
 "wind.poyraz" = "博拉风";
 "performance.report" = "打开性能报告";
+
+/* Kırağı control center and developer credit. */
+"control.center" = "Kırağı 控制中心";
+"developer" = "开发者：Ahmet Eymen Bakraç";
