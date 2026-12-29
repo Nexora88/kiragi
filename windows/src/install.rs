@@ -66,7 +66,7 @@ pub fn install(app: &[u8], version: &str) -> Result<PathBuf, String> {
     let quoted = format!("\"{}\"", exe.display());
     write_string(UNINSTALL, w!("DisplayName"), "Kırağı");
     write_string(UNINSTALL, w!("DisplayVersion"), version);
-    write_string(UNINSTALL, w!("Publisher"), "Nexora88");
+    write_string(UNINSTALL, w!("Publisher"), "Ahmet Eymen Bakraç");
     write_string(UNINSTALL, w!("DisplayIcon"), &exe.display().to_string());
     write_string(UNINSTALL, w!("InstallLocation"), &folder.display().to_string());
     write_string(UNINSTALL, w!("URLInfoAbout"), "https://github.com/Nexora88/kis-ruhu");
