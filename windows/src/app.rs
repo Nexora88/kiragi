@@ -25,6 +25,7 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
+use crate::audio_level;
 use crate::halloween;
 use crate::keyboard_wind;
 use crate::live_weather;
@@ -92,6 +93,8 @@ const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
+const ID_AUDIO_RESPONSE: u32 = 258;
+const TIMER_AUDIO_RESPONSE: usize = 10;
 const ID_LIVE_WEATHER: u32 = 259;
 const ID_SMART_PROFILES: u32 = 262;
 const TIMER_APP_PROFILE: usize = 6;
@@ -356,6 +359,10 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             git_seen_len,
             update: None,
         }));
+        audio_level::set_enabled(settings.audio_response);
+        if settings.audio_response {
+            SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None);
+        }
         if let Some(link) = link {
             APP.with_borrow(|app| app.as_ref().map(|app| send(app, Command::FightLink(link))));
         }
@@ -569,6 +576,16 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             refresh_icon(window);
             unsafe { DefWindowProcW(window, message, wparam, lparam) }
         }
+        WM_TIMER if wparam.0 == TIMER_AUDIO_RESPONSE => {
+            let level = audio_level::level_percent();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent = if app.settings.audio_response { snowhush_core::smart::audio_wind_percent(level) } else { 0 };
+                    send(app, Command::AudioWind(percent));
+                }
+            });
+            LRESULT(0)
+        }
         WM_UPDATE => {
             let finished = UPDATES.lock().map(|mut updates| std::mem::take(&mut *updates)).unwrap_or_default();
             for (result, asked) in finished {
@@ -753,6 +770,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_TASKBAR, tr("taskbar"), settings.behind_taskbar, true),
         Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
+        Entry::toggle(ID_AUDIO_RESPONSE, "Mikrofon seviyesi tepkisi", settings.audio_response, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
@@ -1110,6 +1128,24 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                 }
             });
         }
+        ID_AUDIO_RESPONSE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                if app.settings.audio_response {
+                    app.settings.audio_response = false;
+                    audio_level::set_enabled(false);
+                    unsafe { let _ = KillTimer(Some(window), TIMER_AUDIO_RESPONSE); }
+                    send(app, Command::AudioWind(0));
+                } else {
+                    let answer = unsafe { MessageBoxW(Some(window), w!("Kırağı mikrofonun yalnızca anlık ses seviyesini okuyacak. Ses kaydedilmeyecek, saklanmayacak veya gönderilmeyecek. Devam etmek istiyor musun?"), w!("Mikrofon izni"), MB_YESNO | MB_ICONWARNING) };
+                    if answer == IDYES {
+                        app.settings.audio_response = true;
+                        audio_level::set_enabled(true);
+                        unsafe { SetTimer(Some(window), TIMER_AUDIO_RESPONSE, 100, None); }
+                    }
+                }
+                app.settings.save();
+            }
+        }),
         ID_LOGIN => {
             let status = prefs::set_opens_at_login(!login);
             log!("open at login {}: {status:?}", !login);

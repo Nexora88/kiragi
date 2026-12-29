@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod app;
+mod audio_level;
 mod clicks;
 mod desktop;
 mod fight;
