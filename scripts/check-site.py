@@ -56,7 +56,7 @@ if 'name="viewport"' not in html:
     fail("responsive viewport metadata is missing")
 if "prefers-reduced-motion" not in html:
     fail("reduced-motion accessibility rule is missing")
-for phrase in ("AÇIK KAYNAK", "Bağımsız", "Kaynak kod", "Sürümleri"):
+for phrase in ("AÇIK KAYNAK", "BAĞIMSIZ", "Kaynak kod", "Sürümleri"):
     if phrase.casefold() not in html.casefold():
         fail(f"missing product identity or project access: {phrase}")
 for section_id in ("yaklasim", "ozellikler", "indir"):
