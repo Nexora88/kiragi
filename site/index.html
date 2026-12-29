@@ -4,22 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101820">
-  <meta name="description" content="Kırağı, masaüstünüze mevsimlerin hareketini taşıyan ücretsiz ve açık kaynaklı bir Windows uygulamasıdır.">
+  <meta name="description" content="Kırağı, masaüstünüze mevsimlerin hareketini taşıyan ücretsiz, bağımsız ve ticari olmayan bir masaüstü projesidir. Kaynak kodu açıktır.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Kırağı — Masaüstünüz, başka bir mevsim.">
-  <meta property="og:description" content="Dikkat dağıtmayan masaüstü atmosferi. Açık geliştirme, şeffaf sürümler.">
+  <meta property="og:description" content="Dikkat dağıtmayan masaüstü atmosferi. Bağımsız geliştirme, ticari olmayan kullanım, şeffaf sürümler.">
   <title>Kırağı — Masaüstünüz, başka bir mevsim.</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
     :root{color-scheme:dark;--bg:#101820;--panel:#17232c;--panel2:#1d2b35;--paper:#f1f0eb;--muted:#a8b2b6;--quiet:#75848b;--line:#34434b;--lime:#c5d8a4;--blue:#a9c6d0;--max:1200px}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{width:min(var(--max),calc(100% - 64px));margin-inline:auto}.mono{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--quiet)}.topline{height:34px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;color:#a5b0b4;font:9px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}.topline span:last-child{color:var(--lime)}header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{width:34px;height:34px}.brand-name{font-weight:750;letter-spacing:.19em;font-size:13px}.brand-tag{display:block;color:var(--quiet);font:9px ui-monospace,monospace;letter-spacing:.13em;margin-top:2px}.nav{display:flex;align-items:center;gap:30px}.nav a{text-decoration:none;color:#b8c1c4;font-size:12px}.nav a:hover{color:var(--lime)}.nav .nav-cta{padding:10px 15px;border:1px solid #71818a;color:var(--paper)}.hero{padding:84px 0 90px;display:grid;grid-template-columns:.92fr 1.08fr;gap:52px;align-items:center;min-height:640px}.eyebrow{display:flex;align-items:center;gap:12px;color:var(--lime)}.eyebrow:before{content:"";width:24px;height:1px;background:currentColor}.hero h1{font-size:clamp(48px,6.3vw,82px);line-height:.99;letter-spacing:-.075em;font-weight:620;margin:26px 0 24px;max-width:610px}.hero h1 span{color:var(--blue)}.lead{font-size:17px;line-height:1.8;color:#b7c0c3;max-width:480px}.actions{display:flex;align-items:center;gap:22px;margin-top:32px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;gap:22px;padding:14px 18px;text-decoration:none;font-size:12px;font-weight:700;transition:transform .18s,background .18s}.button:hover{transform:translateY(-2px)}.button-primary{background:var(--lime);color:#142019}.button-secondary{border-bottom:1px solid #667780;color:var(--paper);padding-inline:0}.meta{margin-top:30px;color:#829198;font:10px ui-monospace,monospace;letter-spacing:.09em}.product-visual{position:relative;min-height:440px;border:1px solid #3b4a52;background:linear-gradient(145deg,#24343e,#111c24 72%);overflow:hidden;box-shadow:0 34px 90px #0005}.visual-top{height:42px;border-bottom:1px solid #ffffff19;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#aebbc0;font:9px ui-monospace,monospace;letter-spacing:.1em}.dots{display:flex;gap:5px}.dots i{display:block;width:6px;height:6px;border-radius:50%;background:#71828a}.desktop{position:absolute;inset:42px 0 0;background:linear-gradient(155deg,#344c58 0%,#1a303c 48%,#101d27 100%);overflow:hidden}.glow{position:absolute;width:330px;height:330px;border-radius:50%;right:7%;top:8%;background:#a9c6d01b;filter:blur(1px)}.horizon{position:absolute;left:-8%;right:-8%;bottom:18%;height:38%;background:linear-gradient(160deg,#516a70,#243b43 60%,#172a33);clip-path:polygon(0 58%,18% 34%,33% 55%,48% 18%,63% 53%,78% 27%,100% 55%,100% 100%,0 100%)}.desktop-window{position:absolute;left:13%;top:20%;width:55%;height:42%;border:1px solid #d8e4e533;background:#17242b9c;backdrop-filter:blur(5px);box-shadow:0 16px 35px #0004}.window-bar{height:22px;border-bottom:1px solid #ffffff20;display:flex;align-items:center;padding:0 9px;gap:5px}.window-bar i{width:4px;height:4px;background:#9daeb3;border-radius:50%}.window-lines{padding:16px}.window-lines b,.window-lines span{display:block;height:4px;background:#dbe4e51c;margin-bottom:9px;width:75%}.window-lines span:nth-child(2){width:53%}.window-lines span:nth-child(3){width:64%}.snow{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff 98%,transparent),radial-gradient(1px 1px at 30% 42%,#fff 98%,transparent),radial-gradient(2px 2px at 54% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 73% 33%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 66% 65%,#fff 98%,transparent),radial-gradient(2px 2px at 23% 76%,#fff 98%,transparent);background-size:210px 180px;animation:drift 22s linear infinite;opacity:.8}.snowline{position:absolute;bottom:0;left:0;right:0;height:14%;background:linear-gradient(0deg,#dce8e8aa,#dce8e800);clip-path:polygon(0 46%,12% 31%,26% 43%,42% 28%,57% 40%,73% 25%,88% 42%,100% 28%,100% 100%,0 100%)}.visual-caption{position:absolute;right:18px;bottom:15px;color:#b6c4c8;font:9px ui-monospace,monospace;letter-spacing:.12em}.visual-index{position:absolute;left:18px;bottom:15px;color:#a4b3b8;font:9px ui-monospace,monospace;letter-spacing:.1em}@keyframes drift{to{background-position:20px 360px}}.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}.strip-item{padding:20px 22px;border-right:1px solid var(--line)}.strip-item:last-child{border:0}.strip-item strong{display:block;font-size:13px;font-weight:600}.strip-item span{display:block;color:var(--quiet);font-size:11px;margin-top:4px}.section{padding:108px 0}.section-head{display:grid;grid-template-columns:.72fr 1.28fr;gap:50px;margin-bottom:52px}.section-head h2{font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.06em;font-weight:570;margin:0;max-width:760px}.section-head p{color:var(--muted);max-width:500px;font-size:14px;margin:18px 0 0}.kicker{color:var(--lime)}.principles{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.principle{padding:27px 28px 32px 0;min-height:210px}.principle+.principle{border-left:1px solid var(--line);padding-left:28px}.principle .num{color:var(--lime);font:10px ui-monospace,monospace}.principle h3{font-size:19px;letter-spacing:-.025em;font-weight:570;margin:20px 0 10px}.principle p{font-size:13px;color:var(--muted);line-height:1.85;margin:0;max-width:330px}.capabilities{background:#e9ece8;color:#152129;padding:100px 0}.capabilities .kicker{color:#60765a}.capabilities .section-head p{color:#5e6b70}.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;border-top:1px solid #c4ceca}.cap{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:25px 0;border-bottom:1px solid #c4ceca}.cap-index{font:10px ui-monospace,monospace;color:#6c7b7d;padding-top:4px}.cap h3{font-size:16px;font-weight:650;margin:0 0 5px}.cap p{font-size:12px;line-height:1.8;color:#5d6a6c;margin:0;max-width:430px}.status{display:inline-block;margin-top:10px;color:#536e56;font:9px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.status.planned{color:#9a6c40}.release{padding:100px 0;background:#17232c}.release-layout{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}.release h2{font-size:clamp(35px,4.8vw,60px);line-height:1.05;letter-spacing:-.06em;font-weight:570;margin:18px 0}.release p{max-width:540px;color:var(--muted);font-size:14px}.release-links{display:flex;flex-direction:column;min-width:270px;border-top:1px solid var(--line)}.release-links a{padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:12px;display:flex;justify-content:space-between;gap:25px}.release-links a span:last-child{color:var(--lime);font:10px ui-monospace,monospace}.release-links a:hover{color:var(--lime)}footer{padding:28px 0;border-top:1px solid #ffffff1c}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.footer-brand{display:flex;align-items:center;gap:10px}.footer-brand img{width:27px;height:27px}.footer-brand strong{font-size:11px;letter-spacing:.18em}.footer-copy{font:9px ui-monospace,monospace;color:var(--quiet);letter-spacing:.07em}.footer-links{display:flex;gap:20px}.footer-links a{font-size:11px;color:#aab5b8;text-decoration:none}.footer-links a:hover{color:var(--lime)}
+
+    .demo-shell{display:grid;grid-template-columns:1.55fr .75fr;border:1px solid var(--line);background:#14212a}
+    .demo-stage{position:relative;min-height:350px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#395563,#182b36 65%,#101b23)}
+    #kiragi-demo-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+    .demo-stage-label{position:absolute;left:18px;bottom:14px;color:#b9c8ca;font:9px ui-monospace,monospace;letter-spacing:.13em;pointer-events:none}
+    .demo-controls{padding:24px;display:flex;flex-direction:column;gap:20px}
+    .demo-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .demo-modes button,.demo-pause{border:1px solid #51616a;background:#1d2d37;color:#e9efec;padding:10px 12px;font:12px inherit;cursor:pointer}
+    .demo-modes button[aria-pressed=true]{background:var(--lime);color:#152129;border-color:var(--lime);font-weight:700}
+    .demo-controls label{display:grid;grid-template-columns:1fr auto;gap:8px;color:#d7e0dd;font-size:12px}
+    .demo-controls output{color:var(--lime);font-variant-numeric:tabular-nums}
+    .demo-controls input{grid-column:1/-1;width:100%;accent-color:var(--lime)}
+    .demo-pause{border-color:var(--lime);color:var(--lime)}
+    .demo-note{margin:0;color:#9eafb2;font-size:11px;line-height:1.65}
+    @media(max-width:750px){.demo-shell{grid-template-columns:1fr}.demo-stage{min-height:280px}.demo-controls{padding:18px}}
+
     @media(max-width:850px){.hero{grid-template-columns:1fr;gap:38px;padding:70px 0}.product-visual{min-height:390px}.section-head{grid-template-columns:1fr;gap:20px}.release-layout{grid-template-columns:1fr}.release-links{max-width:450px;width:100%}}
     @media(max-width:600px){.wrap{width:calc(100% - 36px)}.topline{font-size:8px}.topline span:first-child{max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{height:70px}.brand img{width:30px;height:30px}.brand-name{font-size:12px}.nav{gap:15px}.nav a:not(.nav-cta){display:none}.nav .nav-cta{font-size:10px;padding:9px 11px}.hero{padding:58px 0 66px;min-height:0}.hero h1{font-size:55px}.lead{font-size:15px}.product-visual{min-height:300px}.desktop-window{width:66%;left:9%}.strip{grid-template-columns:1fr 1fr}.strip-item{padding:16px;border-bottom:1px solid var(--line)}.strip-item:nth-child(2){border-right:0}.strip-item:nth-child(3),.strip-item:nth-child(4){border-bottom:0}.section,.capabilities,.release{padding:72px 0}.section-head h2{font-size:39px}.principles{grid-template-columns:1fr}.principle{min-height:0;padding:22px 0}.principle+.principle{border-left:0;border-top:1px solid var(--line);padding-left:0}.cap-grid{grid-template-columns:1fr}.cap{padding:21px 0}.release h2{font-size:43px}.footer-inner{align-items:flex-start;flex-direction:column}.footer-copy{line-height:1.7}.footer-links{flex-wrap:wrap}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <div class="wrap topline"><span>BAĞIMSIZ MASAÜSTÜ YAZILIMI</span><span>AÇIK KAYNAK · ÜCRETSİZ</span></div>
+  <div class="wrap topline"><span>BAĞIMSIZ MASAÜSTÜ YAZILIMI</span><span>KAYNAK KODU AÇIK · TİCARİ DEĞİL</span></div>
   <header class="wrap">
     <a class="brand" href="/" aria-label="Kırağı ana sayfa"><img src="/assets/kiragi-icon.svg" alt=""><span><span class="brand-name">KIRAĞI</span><span class="brand-tag">MASAÜSTÜ MEVSİM DENEYİMİ</span></span></a>
     <nav class="nav" aria-label="Ana menü"><a href="#yaklasim">Yaklaşım</a><a href="#ozellikler">Özellikler</a><a href="https://github.com/Nexora88/kis-ruhu">Kaynak kod</a><a class="nav-cta" href="https://github.com/Nexora88/kis-ruhu/releases/latest">Sürümleri incele ↗</a></nav>
@@ -31,7 +47,7 @@
         <h1>Masaüstünüz,<br><span>başka bir mevsim.</span></h1>
         <p class="lead">Kırağı; masaüstünüzde kar, yağmur, sonbahar yaprakları ve kiraz çiçekleri oluşturur. Efektler ekranınızda süzülür, desteklenen pencere kenarlarında birikir ve imlecinizle etkileşime girer. Yoğunluğu ve görünümünü siz kontrol edersiniz.</p>
         <div class="actions"><a class="button button-primary" href="https://github.com/Nexora88/kis-ruhu/releases/latest">Son sürümü keşfet <span>↗</span></a><a class="button button-secondary" href="https://github.com/Nexora88/kis-ruhu">GitHub'da projeyi incele</a></div>
-        <div class="meta">WINDOWS 10 / 11 &nbsp;·&nbsp; ÜCRETSİZ &nbsp;·&nbsp; AÇIK KAYNAK</div>
+        <div class="meta">WINDOWS 10 / 11 &nbsp;·&nbsp; ÜCRETSİZ &nbsp;·&nbsp; TİCARİ DEĞİL</div>
       </div>
       <div class="product-visual" role="img" aria-label="Masaüstü üzerinde hafif kar efektini gösteren temsili ürün görseli">
         <div class="visual-top"><span>KIRAĞI / DESKTOP LAYER</span><span class="dots"><i></i><i></i><i></i></span></div>
@@ -43,8 +59,24 @@
       <div class="strip-item"><strong>Arka planda yaşar</strong><span>Masaüstüyle birlikte çalışır</span></div>
       <div class="strip-item"><strong>Kontrol sizde</strong><span>Efektleri dilediğiniz gibi ayarlayın</span></div>
       <div class="strip-item"><strong>Hafif tasarım</strong><span>Kaynak kullanımını gözetir</span></div>
-      <div class="strip-item"><strong>Açık geliştirme</strong><span>Kod ve değişiklikler herkese açık</span></div>
+      <div class="strip-item"><strong>Kaynak kodu açık</strong><span>Geliştirme herkese açık</span></div>
     </div>
+
+    <section class="wrap section" id="tarayici-demo">
+      <div class="section-head"><div class="mono kicker">01 / ETKİLEŞİMLİ ÖNİZLEME</div><div><h2>Mevsimi değiştirin. Efekti kendiniz deneyin.</h2><p>Bu alan, web sayfası içinde çalışan bağımsız bir görsel önizlemedir. Masaüstü uygulamasının gerçek ekran görüntüsü veya uygulama motorunun birebir kaydı değildir.</p></div></div>
+      <div class="demo-shell">
+        <div class="demo-stage"><canvas id="kiragi-demo-canvas" aria-label="Tarayıcıda çalışan mevsim efekti önizlemesi"></canvas><div class="demo-stage-label">KIRAĞI / WEB ÖNİZLEMESİ</div></div>
+        <div class="demo-controls">
+          <div class="demo-modes" role="group" aria-label="Mevsim seçimi">
+            <button type="button" data-mode="snow" aria-pressed="true">Kar</button><button type="button" data-mode="rain" aria-pressed="false">Yağmur</button><button type="button" data-mode="leaves" aria-pressed="false">Sonbahar</button><button type="button" data-mode="blossom" aria-pressed="false">İlkbahar</button>
+          </div>
+          <label>Yoğunluk <output id="demo-intensity-value">55%</output><input id="demo-intensity" type="range" min="10" max="100" value="55"></label>
+          <label>Rüzgâr <output id="demo-wind-value">25%</output><input id="demo-wind" type="range" min="0" max="100" value="25"></label>
+          <button class="demo-pause" id="demo-pause" type="button" aria-pressed="false">Önizlemeyi duraklat</button>
+          <p class="demo-note">Yalnızca bu tarayıcı önizlemesini etkiler; bilgisayarınızdaki Kırağı uygulamasının ayarlarını değiştirmez.</p>
+        </div>
+      </div>
+    </section>
     <section class="wrap section" id="yaklasim">
       <div class="section-head"><div class="mono kicker">01 / TASARIM YAKLAŞIMI</div><div><h2>Yazılım yolunuza çıkmamalı. Ortamınıza uyum sağlamalı.</h2><p>Kırağı'nın odağında tek bir fikir var: bilgisayarınızı daha kişisel hissettiren, ama dikkatinizi ve kontrolünüzü elinizden almayan bir masaüstü deneyimi.</p></div></div>
       <div class="principles">
@@ -68,11 +100,41 @@
     </section>
     <section class="release" id="indir">
       <div class="wrap release-layout">
-        <div><div class="mono kicker">03 / İNDİRME VE KATILIM</div><h2>İnceleyin. Deneyin.<br>Geliştirmeye katılın.</h2><p>Kırağı ücretsiz ve açık kaynaklı bir projedir. Güncel Windows paketlerini, sürüm notlarını ve doğrulama bilgilerini resmî GitHub sürüm sayfasında bulabilirsiniz. Kod deposu katkılara ve yapıcı geri bildirime açıktır.</p></div>
+        <div><div class="mono kicker">03 / İNDİRME VE KATILIM</div><h2>İnceleyin. Deneyin.<br>Geliştirmeye katılın.</h2><p>Kırağı bağımsız geliştirilen, ücretsiz ve ticari olmayan bir projedir. Kaynak kodu incelenebilir; kullanım ve dağıtım PolyForm Noncommercial 1.0.0 lisansına tabidir. Güncel Windows paketlerini, sürüm notlarını ve doğrulama bilgilerini resmî GitHub sürüm sayfasında bulabilirsiniz. Kod deposu katkılara ve yapıcı geri bildirime açıktır.</p></div>
         <div class="release-links"><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Kurulum.exe"><span>Windows kurulum paketi · EXE</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Portable.zip"><span>Taşınabilir paket · ZIP</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64.exe"><span>Tek dosya uygulama · EXE</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64.msix"><span>Windows paketi · MSIX</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest"><span>Tüm sürümler ve doğrulama notları</span><span>↗</span></a><a href="https://github.com/Nexora88/kis-ruhu"><span>Kaynak kod ve katkı</span><span>↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/issues"><span>Hata bildirimi ve öneriler</span><span>↗</span></a></div>
       </div>
     </section>
   </main>
-  <footer><div class="wrap footer-inner"><div class="footer-brand"><img src="/assets/kiragi-icon.svg" alt=""><strong>KIRAĞI</strong></div><div class="footer-copy">BAĞIMSIZ BİR AÇIK KAYNAK PROJESİ · © 2026</div><div class="footer-links"><a href="https://github.com/Nexora88/kis-ruhu">GitHub</a><a href="https://github.com/Nexora88/kis-ruhu/releases">Sürümler</a><a href="/privacy.html">Gizlilik</a></div></div></footer>
+  <section class="wrap section" id="hakkinda"><div class="section-head"><div class="mono kicker">04 / HAKKINDA VE LİSANS</div><div><h2>Bağımsız geliştirme. Açık kaynak kodu. Ticari olmayan proje.</h2><p>Kırağı, Ahmet Eymen Bakraç tarafından bağımsız olarak geliştirilmektedir. Proje, Mykhailo Bezruchko tarafından geliştirilen Snowhush kaynak kodundan çatallanmıştır. Özgün proje ve katkıları için <a href="https://github.com/mbezruchko/Snowhush">Snowhush deposunu</a> ziyaret edin.</p><p>Kırağı ticari olmayan bir hobi/topluluk projesidir. Kaynak kodu ve dağıtım PolyForm Noncommercial License 1.0.0 koşullarına tabidir. Ticari kullanım bu lisans kapsamında izinli değildir; lisans metnini inceleyin.</p><p><a href="https://github.com/Nexora88/kis-ruhu/blob/main/LICENSE">Lisans metni</a> · <a href="https://github.com/Nexora88/kis-ruhu">Kırağı kaynak kodu</a></p></div></div></section>
+  <footer><div class="wrap footer-inner"><div class="footer-brand"><img src="/assets/kiragi-icon.svg" alt=""><strong>KIRAĞI</strong></div><div class="footer-copy">GELİŞTİREN: AHMET EYMEN BAKRAÇ · TİCARİ OLMAYAN PROJE · © 2026</div><div class="footer-links"><a href="https://github.com/Nexora88/kis-ruhu">GitHub</a><a href="https://github.com/Nexora88/kis-ruhu/releases">Sürümler</a><a href="/privacy.html">Gizlilik</a></div></div></footer>
+
+<script>
+(()=> {
+ const canvas=document.getElementById('kiragi-demo-canvas'); if(!canvas) return;
+ const ctx=canvas.getContext('2d'); if(!ctx) return;
+ const modes=['snow','rain','leaves','blossom']; let mode='snow', intensity=55, wind=25, paused=false, particles=[],w=0,h=0,last=0;
+ const colors={snow:'#f4fbff',rain:'#a9d9eb',leaves:'#c98b4c',blossom:'#f3b5c8'};
+ function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);particles=[];}
+ new ResizeObserver(resize).observe(canvas); resize();
+ function spawn(){const rain=mode==='rain';return {x:Math.random()*w,y:-10-Math.random()*h,vx:(Math.random()-.5)*.35,vy:rain?3+Math.random()*5:.45+Math.random()*1.7,size:rain?1+Math.random()*1.5:1.5+Math.random()*3,rot:Math.random()*6.28,spin:(Math.random()-.5)*.05};}
+ function draw(t){requestAnimationFrame(draw);if(paused||!w||!h)return;const dt=Math.min((t-last)/16.67||1,2);last=t;ctx.clearRect(0,0,w,h);
+ const target=Math.round(intensity*(mode==='rain'?1.5:1.1));while(particles.length<target)particles.push(spawn());while(particles.length>target)particles.pop();
+ ctx.fillStyle='#dbe8e8';ctx.globalAlpha=.18;ctx.fillRect(0,h-7,w,7);ctx.globalAlpha=1;
+ for(const p of particles){p.x+=(p.vx+wind/100*1.9)*dt;p.y+=p.vy*dt;p.rot+=p.spin*dt;if(p.y>h+10||p.x>w+10||p.x< -10){Object.assign(p,spawn());}
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=colors[mode];ctx.strokeStyle=colors[mode];ctx.globalAlpha=.55+Math.random()*.4;
+ if(mode==='rain'){ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-wind/35,8);ctx.stroke();}
+ else if(mode==='leaves'||mode==='blossom'){ctx.beginPath();ctx.ellipse(0,0,p.size*1.5,p.size*.7,0,0,Math.PI*2);ctx.fill();}
+ else{ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();}
+ ctx.restore();}
+ ctx.globalAlpha=1;
+ }
+ requestAnimationFrame(draw);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));particles=[];}));
+ const i=document.getElementById('demo-intensity'),v=document.getElementById('demo-wind');
+ i.addEventListener('input',()=>{intensity=+i.value;document.getElementById('demo-intensity-value').textContent=intensity+'%';});
+ v.addEventListener('input',()=>{wind=+v.value;document.getElementById('demo-wind-value').textContent=wind+'%';});
+ document.getElementById('demo-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';});
+})();
+</script>
 </body>
 </html>
