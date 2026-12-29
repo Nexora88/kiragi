@@ -1,4 +1,5 @@
 use std::ffi::c_void;
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use windows::Win32::Foundation::{ERROR_SUCCESS, WIN32_ERROR};
@@ -34,12 +35,18 @@ pub struct Settings {
     pub show_in_screenshots: bool,
     /// The snow also settles on what the desktop draws without a window of its own: a selection dragged across it.
     pub selection: bool,
+    /// Break falling snow into a brief scatter where the user clicks; clicks are never blocked.
+    pub mouse_breaking: bool,
     /// Snow lies in the wallpaper's picture: Accumulate's Wallpaper.
     pub wallpaper: bool,
     /// Deep Interaction: the snow falls into the wallpaper's depth, behind what is nearer in it.
     pub depth: bool,
     /// How much snow lies in the wallpaper's picture, in thousandths, kept from one run to the next.
     pub picture_level: u32,
+    /// Apply the current local-calendar season automatically.
+    pub seasonal_calendar: bool,
+    /// Watch the local Git hook event file and scatter contribution particles.
+    pub git_rain: bool,
     /// Snowballs thrown, counted to three: until then the round tells how to throw.
     pub fight_throws: u32,
     pub welcomed: bool,
@@ -59,6 +66,8 @@ pub struct Settings {
     pub wind: Wind,
     /// The wind wanders on its own instead of blowing as set.
     pub wind_random: bool,
+    /// Count-only keyboard activity wind; no keycodes or text are retained.
+    pub keyboard_wind: bool,
 }
 
 impl Settings {
@@ -100,9 +109,12 @@ impl Settings {
             show_in_screenshots: read(w!("showInScreenshots")).is_some_and(|v| v != 0),
             // Before Deep Interaction meant the wallpaper's depth, it meant snow settling on a selection on the desktop.
             selection: read(w!("settleSelection")).or(read(w!("deepInteraction"))).is_some_and(|v| v != 0),
+            mouse_breaking: read(w!("mouseBreaking")).is_some_and(|v| v != 0),
             wallpaper: read(w!("settleWallpaper")).is_some_and(|v| v != 0),
             depth: read(w!("wallpaperDepth")).is_none_or(|v| v != 0),
             picture_level: read(w!("pictureLevel")).map_or(0, |v| v.min(2000)),
+            seasonal_calendar: read(w!("seasonalCalendar")).is_some_and(|v| v != 0),
+            git_rain: read(w!("gitRain")).is_some_and(|v| v != 0),
             fight_throws: read(w!("fightThrows")).map_or(0, |v| v.min(3)),
             welcomed,
             installed_at,
@@ -113,6 +125,7 @@ impl Settings {
             opacity: read(w!("fallingOpacity")).map_or(100, |v| v.clamp(10, 100)),
             wind: Wind::new(read(w!("wind")).unwrap_or(0), read(w!("windDirection")).unwrap_or(Wind::CALM.direction)),
             wind_random: read(w!("windRandom")).is_some_and(|v| v != 0),
+            keyboard_wind: read(w!("keyboardWind")).is_some_and(|v| v != 0),
             picked: Picked::load(read(w!("mode")), read(w!("autumn")), read(w!("mixed")), [read(w!("mix0")), read(w!("mix1"))]),
         }
     }
@@ -127,9 +140,12 @@ impl Settings {
         write(w!("behindTaskbar"), self.behind_taskbar as u32);
         write(w!("showInScreenshots"), self.show_in_screenshots as u32);
         write(w!("settleSelection"), self.selection as u32);
+        write(w!("mouseBreaking"), self.mouse_breaking as u32);
         write(w!("settleWallpaper"), self.wallpaper as u32);
         write(w!("wallpaperDepth"), self.depth as u32);
         write(w!("pictureLevel"), self.picture_level);
+        write(w!("seasonalCalendar"), self.seasonal_calendar as u32);
+        write(w!("gitRain"), self.git_rain as u32);
         write(w!("welcomed"), self.welcomed as u32);
         write(w!("installedAt"), self.installed_at);
         write(w!("halloweenOn"), self.halloween.on as u32);
@@ -147,6 +163,7 @@ impl Settings {
         write(w!("wind"), self.wind.strength);
         write(w!("windDirection"), self.wind.direction);
         write(w!("windRandom"), self.wind_random as u32);
+        write(w!("keyboardWind"), self.keyboard_wind as u32);
     }
 }
 
@@ -233,4 +250,96 @@ pub fn animations_enabled() -> bool {
         SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some((&raw mut enabled).cast::<c_void>()), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0))
     };
     result.is_err() || enabled.as_bool()
+}
+
+/// Local Kırağı data directory shared with the optional repository-local Git hook.
+pub fn local_data_dir() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).map(|path| path.join("Kiragi"))
+}
+
+pub fn git_contributions_path() -> Option<PathBuf> {
+    local_data_dir().map(|path| path.join("git-contributions.log"))
+}
+
+fn profile_file_path() -> Option<PathBuf> {
+    local_data_dir().map(|path| path.join("profile.json"))
+}
+
+/// Export a versioned, portable subset of user settings. No machine paths or identifiers are included.
+pub fn export_profile(settings: &Settings) -> std::result::Result<PathBuf, String> {
+    let path = profile_file_path().ok_or_else(|| "LOCALAPPDATA bulunamadı".to_string())?;
+    let folder = path.parent().ok_or_else(|| "Profil klasörü belirlenemedi".to_string())?;
+    std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
+    let payload = serde_json::json!({
+        "schema": 1,
+        "intensity": settings.intensity,
+        "opacity": settings.opacity,
+        "wind_strength": settings.wind.strength,
+        "wind_direction": settings.wind.direction,
+        "wind_random": settings.wind_random,
+        "mode": modes::number(settings.picked.mode),
+        "mixed": settings.picked.mixed,
+        "mix": [modes::number(settings.picked.mix[0]), modes::number(settings.picked.mix[1])],
+        "ground": settings.ground,
+        "melt": settings.melt,
+        "snow_on_windows": settings.snow_on_windows,
+        "behind_windows": settings.behind_windows,
+        "over_full_screen": settings.over_full_screen,
+        "behind_taskbar": settings.behind_taskbar,
+        "selection": settings.selection,
+        "wallpaper": settings.wallpaper,
+        "depth": settings.depth
+    });
+    let bytes = serde_json::to_vec_pretty(&payload).map_err(|error| error.to_string())?;
+    std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
+    Ok(path)
+}
+
+/// Import a validated schema-1 profile atomically; invalid fields leave current settings untouched.
+pub fn import_profile(settings: &mut Settings) -> std::result::Result<PathBuf, String> {
+    let path = profile_file_path().ok_or_else(|| "LOCALAPPDATA bulunamadı".to_string())?;
+    let bytes = std::fs::read(&path).map_err(|error| error.to_string())?;
+    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    if value.get("schema").and_then(|v| v.as_u64()) != Some(1) {
+        return Err("Desteklenmeyen profil şeması".to_string());
+    }
+    let number = |key: &str, min: u64, max: u64| -> std::result::Result<u32, String> {
+        let value = value.get(key).and_then(|v| v.as_u64()).ok_or_else(|| format!("{key} sayısal olmalı"))?;
+        if value < min || value > max {
+            return Err(format!("{key} aralık dışında"));
+        }
+        Ok(value as u32)
+    };
+    let boolean = |key: &str| -> std::result::Result<bool, String> {
+        value.get(key).and_then(|v| v.as_bool()).ok_or_else(|| format!("{key} mantıksal olmalı"))
+    };
+    let mode_number = number("mode", 0, 3)?;
+    let mode = modes::kind(mode_number).ok_or_else(|| "Bilinmeyen efekt modu".to_string())?;
+    let mix = value.get("mix").and_then(|v| v.as_array()).ok_or_else(|| "mix iki mod içermeli".to_string())?;
+    if mix.len() != 2 {
+        return Err("mix iki mod içermeli".to_string());
+    }
+    let mix0 = mix[0].as_u64().and_then(|n| modes::kind(n as u32)).ok_or_else(|| "mix[0] geçersiz".to_string())?;
+    let mix1 = mix[1].as_u64().and_then(|n| modes::kind(n as u32)).ok_or_else(|| "mix[1] geçersiz".to_string())?;
+    if mix0 == mix1 {
+        return Err("Karışık modlar farklı olmalı".to_string());
+    }
+    let mut next = *settings;
+    next.intensity = number("intensity", 0, 100)?;
+    next.opacity = number("opacity", 10, 100)?;
+    next.wind = Wind::new(number("wind_strength", 0, 100)?, number("wind_direction", 0, 359)?);
+    next.wind_random = boolean("wind_random")?;
+    next.picked = Picked { mode, mixed: boolean("mixed")?, mix: [mix0, mix1] };
+    next.ground = boolean("ground")?;
+    next.melt = boolean("melt")?;
+    next.snow_on_windows = boolean("snow_on_windows")?;
+    next.behind_windows = boolean("behind_windows")?;
+    next.over_full_screen = boolean("over_full_screen")?;
+    next.behind_taskbar = boolean("behind_taskbar")?;
+    next.selection = boolean("selection")?;
+    next.wallpaper = boolean("wallpaper")?;
+    next.depth = boolean("depth")?;
+    *settings = next;
+    settings.save();
+    Ok(path)
 }
