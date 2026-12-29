@@ -126,6 +126,66 @@ where
     Ok(options)
 }
 
+/// A foreground-application class for optional, local-only desktop profiles.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DesktopAppProfile {
+    Editor,
+    Browser,
+    Game,
+}
+
+/// Classifies executable basenames only; no window titles or document contents are inspected.
+pub fn desktop_app_profile(executable: &str) -> Option<DesktopAppProfile> {
+    let name = executable.rsplit(['\\', '/']).next().unwrap_or(executable).to_ascii_lowercase();
+    match name.as_str() {
+        "code.exe" | "code-insiders.exe" | "devenv.exe" | "rider64.exe" | "idea64.exe" | "pycharm64.exe" | "studio64.exe" => {
+            Some(DesktopAppProfile::Editor)
+        }
+        "msedge.exe" | "chrome.exe" | "firefox.exe" | "brave.exe" | "opera.exe" | "vivaldi.exe" => Some(DesktopAppProfile::Browser),
+        "cs2.exe"
+        | "valorant-win64-shipping.exe"
+        | "r5apex.exe"
+        | "fortniteclient-win64-shipping.exe"
+        | "rocketleague.exe"
+        | "gta5.exe"
+        | "eldenring.exe"
+        | "cyberpunk2077.exe"
+        | "witcher3.exe"
+        | "minecraft.exe"
+        | "javaw.exe" => Some(DesktopAppProfile::Game),
+        _ => None,
+    }
+}
+
+/// (snow intensity, falling opacity, extra wind), all bounded percentages.
+pub fn desktop_profile_values(profile: DesktopAppProfile) -> (u8, u8, u8) {
+    match profile {
+        DesktopAppProfile::Editor => (25, 70, 0),
+        DesktopAppProfile::Browser => (40, 85, 8),
+        DesktopAppProfile::Game => (0, 100, 0),
+    }
+}
+
+#[cfg(test)]
+mod desktop_profile_tests {
+    use super::*;
+    #[test]
+    fn recognizes_supported_process_basenames_without_titles() {
+        assert_eq!(desktop_app_profile(r"C:\\Program Files\\Microsoft VS Code\\Code.exe"), Some(DesktopAppProfile::Editor));
+        assert_eq!(desktop_app_profile("msedge.exe"), Some(DesktopAppProfile::Browser));
+        assert_eq!(desktop_app_profile("cs2.exe"), Some(DesktopAppProfile::Game));
+        assert_eq!(desktop_app_profile("unknown.exe"), None);
+    }
+    #[test]
+    fn profile_values_are_bounded_and_game_overlay_is_quiet() {
+        for profile in [DesktopAppProfile::Editor, DesktopAppProfile::Browser, DesktopAppProfile::Game] {
+            let (intensity, opacity, wind) = desktop_profile_values(profile);
+            assert!(intensity <= 100 && opacity <= 100 && wind <= 25);
+        }
+        assert_eq!(desktop_profile_values(DesktopAppProfile::Game).0, 0);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

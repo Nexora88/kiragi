@@ -93,6 +93,8 @@ const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
 const ID_LIVE_WEATHER: u32 = 259;
+const ID_SMART_PROFILES: u32 = 262;
+const TIMER_APP_PROFILE: usize = 6;
 const ID_KEYBOARD_WIND: u32 = 261;
 const TIMER_KEYBOARD_WIND: usize = 5;
 const ID_SEASON_CALENDAR: u32 = 254;
@@ -237,6 +239,7 @@ struct App {
     focus_phase_break: Option<bool>,
     break_mode: bool,
     smart_pause: bool,
+    active_profile: Option<snowhush_core::smart::DesktopAppProfile>,
     git_seen_len: u64,
     /// The version the tray last announced.
     update: Option<String>,
@@ -332,6 +335,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
         SetTimer(Some(window), TIMER_SEASON, 60 * 60 * 1000, None);
         SetTimer(Some(window), TIMER_GIT_RAIN, 3_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
+        SetTimer(Some(window), TIMER_APP_PROFILE, 3_000, None);
         let git_seen_len = prefs::git_contributions_path().and_then(|path| std::fs::metadata(path).ok()).map_or(0, |meta| meta.len());
         APP.set(Some(App {
             settings,
@@ -348,6 +352,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             focus_phase_break: None,
             break_mode: false,
             smart_pause: false,
+            active_profile: None,
             git_seen_len,
             update: None,
         }));
@@ -533,6 +538,31 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                     if is_break { "25 dakikalık odak tamamlandı. 5 dakika mola ver." } else { "Mola bitti. Yeni odak turu başladı." },
                 );
             }
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_APP_PROFILE => {
+            let process = crate::tracker::foreground_process_name();
+            let detected = snowhush_core::smart::desktop_app_profile(&process);
+            APP.with_borrow_mut(|app| {
+                let Some(app) = app else {
+                    return;
+                };
+                let next = if app.settings.smart_profiles { detected } else { None };
+                if next == app.active_profile {
+                    return;
+                }
+                let (intensity, opacity, extra_wind) =
+                    next.map(snowhush_core::smart::desktop_profile_values).unwrap_or((app.settings.intensity as u8, app.settings.opacity as u8, 0));
+                send(app, Command::Intensity(intensity as f32 / 100.0));
+                send(app, Command::FallingOpacity(opacity as f32 / 100.0));
+                let wind = if next.is_some() {
+                    Wind::new(app.settings.wind.strength.saturating_add(u32::from(extra_wind)).min(100), app.settings.wind.direction)
+                } else {
+                    app.settings.wind
+                };
+                send(app, Command::Wind { wind, random: if next.is_some() { false } else { app.settings.wind_random } });
+                app.active_profile = next;
+            });
             LRESULT(0)
         }
         WM_SETTINGCHANGE => {
@@ -724,6 +754,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
+        Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
         Entry::toggle(ID_KEYBOARD_WIND, "Klavye etkinliğine göre rüzgâr", settings.keyboard_wind, true),
         Entry::Separator,
@@ -1201,6 +1232,10 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                         crate::fight::notice(tr("fight.nolink"));
                     }
                     Command::FightJoin
+                }
+                ID_SMART_PROFILES => {
+                    settings.smart_profiles = !settings.smart_profiles;
+                    Command::Intensity(settings.intensity as f32 / 100.0)
                 }
                 ID_FIGHT_LEAVE => Command::FightLeave,
                 ID_KEYBOARD_WIND => {
