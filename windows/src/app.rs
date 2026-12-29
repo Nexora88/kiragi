@@ -14,6 +14,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Power::{POWERBROADCAST_SETTING, RegisterPowerSettingNotification};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification};
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::SystemServices::GUID_CONSOLE_DISPLAY_STATE;
 use windows::Win32::System::Threading::{CreateEventW, SetEvent};
 use windows::Win32::UI::HiDpi::{GetDpiForSystem, GetSystemMetricsForDpi};
@@ -25,6 +26,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
 use crate::halloween;
+use crate::keyboard_wind;
 use crate::log;
 use crate::menu::{self, Entry, Icon, Tile};
 use crate::new_year;
@@ -84,12 +86,21 @@ const ID_WIND_CALM: u32 = 244;
 const ID_WIND_BREEZE: u32 = 245;
 const ID_WIND_POYRAZ: u32 = 246;
 const ID_PERF_LOG: u32 = 247;
+const ID_MOUSE_BREAK: u32 = 260;
 const ID_FOCUS: u32 = 248;
 const ID_BREAK_MODE: u32 = 249;
 const ID_SMART_PAUSE: u32 = 250;
 const TIMER_FOCUS: usize = 4;
 const ID_SMART_PROFILES: u32 = 262;
 const TIMER_APP_PROFILE: usize = 6;
+const ID_KEYBOARD_WIND: u32 = 261;
+const TIMER_KEYBOARD_WIND: usize = 5;
+const ID_SEASON_CALENDAR: u32 = 254;
+const ID_GIT_RAIN: u32 = 255;
+const ID_EXPORT_PROFILE: u32 = 256;
+const ID_IMPORT_PROFILE: u32 = 257;
+const TIMER_SEASON: usize = 8;
+const TIMER_GIT_RAIN: usize = 9;
 /// The system's menu can't hold the wind's pad: its Wind submenu offers `wind::STOPS` from `ID_WIND_STRENGTH` and
 /// `wind::ARROWS` from `ID_WIND_WAY`.
 const ID_WIND_STRENGTH: u32 = 500;
@@ -227,6 +238,7 @@ struct App {
     break_mode: bool,
     smart_pause: bool,
     active_profile: Option<snowhush_core::smart::DesktopAppProfile>,
+    git_seen_len: u64,
     /// The version the tray last announced.
     update: Option<String>,
 }
@@ -296,6 +308,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             }
         }
         let (commands, receiver) = mpsc::channel();
+        keyboard_wind::set_enabled(settings.keyboard_wind);
         let wake = CreateEventW(None, false, false, None)?;
         let links = Links { wake: wake.0 as isize, controller: window.0 as isize };
         let snow = thread::Builder::new().name("snow".into()).spawn(move || snow::run(receiver, links, settings)).ok();
@@ -312,9 +325,13 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
         if !store::packaged() {
             SetTimer(Some(window), TIMER_UPDATES, 30_000, None);
         }
+        SetTimer(Some(window), TIMER_KEYBOARD_WIND, 10_000, None);
         SetTimer(Some(window), TIMER_HALLOWEEN, 60_000, None);
+        SetTimer(Some(window), TIMER_SEASON, 60 * 60 * 1000, None);
+        SetTimer(Some(window), TIMER_GIT_RAIN, 3_000, None);
         SetTimer(Some(window), TIMER_FOCUS, 1_000, None);
         SetTimer(Some(window), TIMER_APP_PROFILE, 3_000, None);
+        let git_seen_len = prefs::git_contributions_path().and_then(|path| std::fs::metadata(path).ok()).map_or(0, |meta| meta.len());
         APP.set(Some(App {
             settings,
             commands,
@@ -331,6 +348,7 @@ pub fn run(link: Option<String>, cli_args: Vec<String>) -> Result<()> {
             break_mode: false,
             smart_pause: false,
             active_profile: None,
+            git_seen_len,
             update: None,
         }));
         if let Some(link) = link {
@@ -420,8 +438,79 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
             check_for_updates(window, false);
             LRESULT(0)
         }
+        WM_TIMER if wparam.0 == TIMER_KEYBOARD_WIND => {
+            let count = keyboard_wind::take_count();
+            APP.with_borrow(|app| {
+                if let Some(app) = app {
+                    let percent =
+                        if app.settings.keyboard_wind { snowhush_core::smart::typing_wind_percent(count, if count == 0 { 5 } else { 0 }) } else { 0 };
+                    send(app, Command::TypingWind(percent));
+                }
+            });
+            LRESULT(0)
+        }
         WM_TIMER if wparam.0 == TIMER_HALLOWEEN => {
             refresh_icon(window);
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_SEASON => {
+            APP.with_borrow_mut(|app| {
+                let Some(app) = app else {
+                    return;
+                };
+                if !app.settings.seasonal_calendar {
+                    return;
+                }
+                let date = unsafe { GetLocalTime() };
+                let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else {
+                    return;
+                };
+                let mode = snowhush_core::seasons::mode(season);
+                if app.settings.picked.pick(mode) {
+                    switch_modes(app);
+                }
+            });
+            LRESULT(0)
+        }
+        WM_TIMER if wparam.0 == TIMER_GIT_RAIN => {
+            APP.with_borrow_mut(|app| {
+                let Some(app) = app else {
+                    return;
+                };
+                if !app.settings.git_rain {
+                    return;
+                }
+                let Some(path) = prefs::git_contributions_path() else {
+                    return;
+                };
+                let Ok(bytes) = std::fs::read(&path) else {
+                    return;
+                };
+                let end = bytes.len() as u64;
+                if end <= app.git_seen_len {
+                    return;
+                }
+                let start = app.git_seen_len.min(end) as usize;
+                let events = bytes[start..].iter().filter(|&&byte| byte == b'\n').count().min(8);
+                app.git_seen_len = end;
+                if events == 0 {
+                    return;
+                }
+                let width = unsafe { GetSystemMetrics(SM_CXSCREEN) }.max(1) as f32;
+                let height = unsafe { GetSystemMetrics(SM_CYSCREEN) }.max(1) as f32;
+                let mut pieces = Vec::with_capacity(events * 8);
+                for index in 0..events * 8 {
+                    let x = (index as f32 * 97.0 + width * 0.23) % width;
+                    let y = height * 0.72 + (index % 5) as f32 * 12.0;
+                    pieces.push(snow::Piece {
+                        x,
+                        y,
+                        velocity: snowhush_core::geometry::V2::new((index as f32 % 5.0 - 2.0) * 28.0, -55.0 - (index % 4) as f32 * 18.0),
+                        color: [0.18, 0.82, 0.42],
+                    });
+                }
+                send(app, Command::Scatter(pieces));
+            });
             LRESULT(0)
         }
         WM_TIMER if wparam.0 == TIMER_FOCUS => {
@@ -651,6 +740,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
     let mut options = behavior;
     options.extend([
         Entry::toggle(ID_DEEP, tr("deep"), settings.depth, true),
+        Entry::toggle(ID_MOUSE_BREAK, "Fareyle kar parçala", settings.mouse_breaking, true),
         Entry::Separator,
         Entry::header(tr("display")),
         Entry::toggle(ID_BEHIND, tr("behind"), settings.behind_windows, true),
@@ -660,9 +750,14 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
+        Entry::toggle(ID_KEYBOARD_WIND, "Klavye etkinliğine göre rüzgâr", settings.keyboard_wind, true),
         Entry::Separator,
         Entry::header(tr("general")),
         Entry::toggle(ID_LOGIN, tr("login"), login, true),
+        Entry::toggle(ID_SEASON_CALENDAR, "Mevsim takvimiyle otomatik efekt", settings.seasonal_calendar, true),
+        Entry::toggle(ID_GIT_RAIN, "Yerel Git katkı yağmuru", settings.git_rain, true),
+        Entry::item(ID_EXPORT_PROFILE, "Profili dışa aktar", false, true),
+        Entry::item(ID_IMPORT_PROFILE, "Profili içe aktar (profile.json)", false, true),
     ]);
     if !store::packaged() {
         options.push(Entry::item(ID_UPDATES, tr("updates"), false, true));
@@ -896,11 +991,63 @@ unsafe fn append(menu: HMENU, entries: &[Entry]) {
     }
 }
 
+fn apply_seasonal_calendar(app: &mut App) {
+    let date = unsafe { GetLocalTime() };
+    let Some(season) = snowhush_core::seasons::from_date(date.wMonth as u8, date.wDay as u8) else {
+        return;
+    };
+    let mode = snowhush_core::seasons::mode(season);
+    if app.settings.picked.pick(mode) {
+        switch_modes(app);
+    }
+}
+
 fn choose(window: HWND, chosen: u32, login: bool) {
     match chosen {
         0 => {}
         ID_QUIT => quit(window),
         ID_UPDATES => check_for_updates(window, true),
+        ID_SEASON_CALENDAR => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.settings.seasonal_calendar = !app.settings.seasonal_calendar;
+                app.settings.save();
+                if app.settings.seasonal_calendar {
+                    apply_seasonal_calendar(app);
+                }
+            }
+        }),
+        ID_GIT_RAIN => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                app.settings.git_rain = !app.settings.git_rain;
+                if let Some(path) = prefs::git_contributions_path() {
+                    app.git_seen_len = std::fs::metadata(path).ok().map_or(0, |meta| meta.len());
+                }
+                app.settings.save();
+            }
+        }),
+        ID_EXPORT_PROFILE => APP.with_borrow(|app| {
+            if let Some(app) = app {
+                match prefs::export_profile(&app.settings) {
+                    Ok(path) => {
+                        let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+                    }
+                    Err(error) => log!("profile export failed: {error}"),
+                }
+            }
+        }),
+        ID_IMPORT_PROFILE => APP.with_borrow_mut(|app| {
+            if let Some(app) = app {
+                match prefs::import_profile(&mut app.settings) {
+                    Ok(_) => {
+                        send(app, Command::Intensity(app.settings.intensity as f32 / 100.0));
+                        send(app, Command::FallingOpacity(app.settings.opacity as f32 / 100.0));
+                        send(app, Command::Wind { wind: app.settings.wind, random: app.settings.wind_random });
+                        switch_modes(app);
+                    }
+                    Err(error) => log!("profile import failed: {error}"),
+                }
+            }
+        }),
         ID_SPONSOR => update::open(PROJECT_PAGE),
         ID_PERF_LOG => {
             if let Some(path) = crate::log::path() {
@@ -1050,6 +1197,10 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     settings.selection = !settings.selection;
                     Command::Selection(settings.selection)
                 }
+                ID_MOUSE_BREAK => {
+                    settings.mouse_breaking = !settings.mouse_breaking;
+                    Command::MouseBreaking(settings.mouse_breaking)
+                }
                 ID_FIGHT_INVITE => {
                     if crate::fight::shown().1 {
                         crate::fight::notice(tr("fight.copied"));
@@ -1067,6 +1218,11 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     Command::Intensity(settings.intensity as f32 / 100.0)
                 }
                 ID_FIGHT_LEAVE => Command::FightLeave,
+                ID_KEYBOARD_WIND => {
+                    settings.keyboard_wind = !settings.keyboard_wind;
+                    keyboard_wind::set_enabled(settings.keyboard_wind);
+                    Command::TypingWind(0)
+                }
                 ID_MAX_PERFORMANCE => {
                     settings.max_performance = !settings.max_performance;
                     Command::Performance(settings.max_performance)
