@@ -29,6 +29,11 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 - **Rüzgâr seçenekleri:** Durgun, Esinti ve Poyraz.
 - **Düşük donanım odağı:** Gereksiz arka plan yükünü azaltmaya ve hafif profilde çalışmaya öncelik.
 - **Performans görünürlüğü:** CPU ve bellek kullanımını ölçmeye yönelik raporlama.
+- **Mikrofon seviyesi tepkisi (Windows):** Varsayılan giriş aygıtının anlık tepe seviyesini rüzgâra dönüştürür; ses kaydetmez ve sistem sesini/müziği analiz etmez.
+- **Klavye rüzgârı (Windows):** Yazma etkinliğine göre kısa süreli rüzgâr katkısı.
+- **Canlı hava (Windows):** Kullanıcının izniyle yaklaşık konum üzerinden Open-Meteo hava verisi.
+- **Odak araçları (Windows):** 25/5 Pomodoro, tek tıkla Mola modu ve tam ekran akıllı duraklatma.
+- **Akıllı uygulama profilleri (Windows):** VS Code, tarayıcı ve oyun kullanımına göre efekt profilleri.
 - **Kalıcı tercihler:** Kullanıcı ayarlarının yeniden başlatma sonrasında korunması.
 - **Türkçe arayüz:** Menü, ayar, bildirim ve kurulum metinleri.
 
