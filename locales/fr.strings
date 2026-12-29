@@ -108,3 +108,7 @@
 "wind.breeze" = "Brise";
 "wind.poyraz" = "Poyraz";
 "performance.report" = "Ouvrir le rapport de performances";
+
+/* Kırağı control center and developer credit. */
+"control.center" = "Centre de contrôle Kırağı";
+"developer" = "Développé par Ahmet Eymen Bakraç";
