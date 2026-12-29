@@ -118,3 +118,5 @@
 /* Kırağı's tray control center and attribution. */
 "control.center" = "Kırağı Control Center";
 "developer" = "Developed by Ahmet Eymen Bakraç";
+
+"quick.controls" = "Quick controls";
