@@ -1,6 +1,6 @@
 # Kırağı web sayfası
 
-Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır. Vercel projesinde Framework `Other`, Root Directory `site`, Build Command boş ve Output Directory `.` olmalıdır.
+Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır. Vercel projesinde Framework `Other`, Root Directory `site`, Build Command ve Output Directory boş bırakılmalıdır.
 
 ## Vercel
 
