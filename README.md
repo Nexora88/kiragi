@@ -28,7 +28,7 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 - **Yoğunluk profilleri:** Tasarruf, Dengeli, Canlı ve Yoğun.
 - **Rüzgâr seçenekleri:** Durgun, Esinti ve Poyraz.
 - **Düşük donanım odağı:** Gereksiz arka plan yükünü azaltmaya ve hafif profilde çalışmaya öncelik.
-- **Performans görünürlüğü:** CPU ve bellek kullanımını ölçmeye yönelik raporlama.
+- **Performans görünürlüğü (Windows):** CPU ve bellek ölçümleri ile yerel günlük raporu.
 - **Mikrofon seviyesi tepkisi (Windows):** Varsayılan giriş aygıtının anlık tepe seviyesini rüzgâra dönüştürür; ses kaydetmez ve sistem sesini/müziği analiz etmez.
 - **Klavye rüzgârı (Windows):** Yazma etkinliğine göre kısa süreli rüzgâr katkısı.
 - **Canlı hava (Windows):** Kullanıcının izniyle yaklaşık konum üzerinden Open-Meteo hava verisi.
