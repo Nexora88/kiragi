@@ -70,7 +70,7 @@ fn version_info(version: &str, description: &str, filename: &str) -> Vec<u8> {
         fixed.extend((value as u32).to_le_bytes());
     }
     let strings = [
-        ("CompanyName", "Nexora88"),
+        ("CompanyName", "Ahmet Eymen Bakraç"),
         ("FileDescription", description),
         ("FileVersion", version),
         ("InternalName", "Kiragi"),
