@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Fast, dependency-free smoke checks for the public Kırağı landing page."""
+"""Focused smoke checks for Kırağı's independent product landing page."""
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,18 +52,21 @@ if parser.lang != "tr":
     fail("landing page must declare lang=tr")
 if "Kırağı" not in "".join(parser.title_text):
     fail("page title must contain Kırağı")
-for season in ("Kış", "İlkbahar", "Yaz", "Sonbahar"):
-    if season not in html:
-        fail(f"missing season section: {season}")
-for element_id in ("next-title", "next-note", "days", "hours", "mins", "secs"):
-    if element_id not in parser.ids:
-        fail(f"missing seasonal countdown element: {element_id}")
-if "twitter.com/intent/tweet" not in html:
-    fail("X share link is missing")
 if 'name="viewport"' not in html:
     fail("responsive viewport metadata is missing")
 if "prefers-reduced-motion" not in html:
     fail("reduced-motion accessibility rule is missing")
+for phrase in ("AÇIK KAYNAK", "Bağımsız", "Kaynak kod", "Sürümleri"):
+    if phrase.casefold() not in html.casefold():
+        fail(f"missing product identity or project access: {phrase}")
+for section_id in ("yaklasim", "ozellikler", "indir"):
+    if section_id not in parser.ids:
+        fail(f"missing primary page section: {section_id}")
+for forbidden in ("Trakya", "Edirne", "Meriç", "Selimiye", "Indiana"):
+    if forbidden.casefold() in html.casefold():
+        fail(f"regional or reference-project branding must not appear: {forbidden}")
+if "/privacy.html" not in html or not (SITE / "privacy.html").is_file():
+    fail("privacy page link or document is missing")
 
 for href in parser.hrefs:
     if href.startswith(("/", "./")):
@@ -84,4 +86,4 @@ for asset in (
 if "sha256sum dist/*" not in release:
     fail("release workflow must publish SHA-256 checksums")
 
-print("Kırağı site smoke checks: PASS")
+print("Kırağı product-site smoke checks: PASS")
