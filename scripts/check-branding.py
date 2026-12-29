@@ -15,6 +15,7 @@ linux_desktop = read("linux/packaging/snowhush.desktop")
 linux_prefs = read("linux/src/prefs.rs")
 mac_app = read("Sources/Snowhush/AppDelegate.swift")
 metrics = read("windows/src/metrics.rs")
+store_pack = read("windows/store/pack.ps1")
 snow = read("windows/src/snow.rs")
 en = read("locales/en.strings")
 tr = read("locales/tr.strings")
@@ -53,7 +54,8 @@ checks = {
     "Telemetry is not sampled in the render frame loop": "performance_at = now + clock.frequency * 60;" in snow,
     "README uses the Kırağı logo asset": 'src="branding/kiragi-logo.svg"' in readme,
     "Windows welcome and installer cards share the Kırağı snowflake icon": 'include_bytes!("../assets/icon-256.png")' in read("windows/src/card.rs") and (ROOT / "windows/assets/icon-256.png").is_file(),
-    "Windows executable icon is generated from the same Kırağı artwork": (ROOT / "windows/assets/Snowhush.ico").is_file() and (ROOT / "site/assets/icon-512.png").is_file(),
+    "Windows executable, welcome card and MSIX use the same Kırağı artwork": (ROOT / "windows/assets/icon-256.png").is_file() and 'icon-256.png' in store_pack and "Snowhush.ico" not in store_pack,
+    "README and website share the exact Kırağı vector icon": (ROOT / "branding/kiragi-icon.svg").read_bytes() == (ROOT / "site/favicon.svg").read_bytes() == (ROOT / "site/assets/kiragi-icon.svg").read_bytes(),
     "macOS application bundle has the Kırağı ICNS icon": (ROOT / "Resources/AppIcon.icns").is_file(),
     "Website uses Kırağı favicon and touch icon variants": (ROOT / "site/favicon.svg").is_file() and (ROOT / "site/assets/apple-touch-icon.png").is_file() and (ROOT / "site/assets/icon-64.png").is_file(),
     "Windows support entry opens the Kırağı repository": 'const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";' in app,
