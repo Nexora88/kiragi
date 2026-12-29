@@ -3,138 +3,468 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101820">
-  <meta name="description" content="Kırağı, masaüstünüze mevsimlerin hareketini taşıyan ücretsiz, bağımsız ve ticari olmayan bir masaüstü projesidir. Kaynak kodu açıktır.">
+  <meta name="theme-color" content="#0c1218">
+  <meta name="description" content="Kırağı — Masaüstünüzde kar, yağmur, sonbahar yaprakları ve kiraz çiçekleri. Bağımsız, ücretsiz ve açık kaynaklı masaüstü mevsim deneyimi.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Kırağı — Masaüstünüz, başka bir mevsim.">
-  <meta property="og:description" content="Dikkat dağıtmayan masaüstü atmosferi. Bağımsız geliştirme, ticari olmayan kullanım, şeffaf sürümler.">
-  <title>Kırağı — Masaüstünüz, başka bir mevsim.</title>
+  <meta property="og:title" content="Kırağı — Masaüstünüzde yaşayan mevsimler">
+  <meta property="og:description" content="Kar taneleri süzülür, birikir, imlecinizle dağılır. Yağmur, yapraklar ve çiçekler. Sakin, hafif, sizin kontrolünüzde.">
+  <meta property="og:image" content="/assets/og.png">
+  <title>Kırağı — Masaüstünüzde yaşayan mevsimler</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <style>
-    :root{color-scheme:dark;--bg:#101820;--panel:#17232c;--panel2:#1d2b35;--paper:#f1f0eb;--muted:#a8b2b6;--quiet:#75848b;--line:#34434b;--lime:#c5d8a4;--blue:#a9c6d0;--max:1200px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{width:min(var(--max),calc(100% - 64px));margin-inline:auto}.mono{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--quiet)}.topline{height:34px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;color:#a5b0b4;font:9px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}.topline span:last-child{color:var(--lime)}header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{width:34px;height:34px}.brand-name{font-weight:750;letter-spacing:.19em;font-size:13px}.brand-tag{display:block;color:var(--quiet);font:9px ui-monospace,monospace;letter-spacing:.13em;margin-top:2px}.nav{display:flex;align-items:center;gap:30px}.nav a{text-decoration:none;color:#b8c1c4;font-size:12px}.nav a:hover{color:var(--lime)}.nav .nav-cta{padding:10px 15px;border:1px solid #71818a;color:var(--paper)}.hero{padding:84px 0 90px;display:grid;grid-template-columns:.92fr 1.08fr;gap:52px;align-items:center;min-height:640px}.eyebrow{display:flex;align-items:center;gap:12px;color:var(--lime)}.eyebrow:before{content:"";width:24px;height:1px;background:currentColor}.hero h1{font-size:clamp(48px,6.3vw,82px);line-height:.99;letter-spacing:-.075em;font-weight:620;margin:26px 0 24px;max-width:610px}.hero h1 span{color:var(--blue)}.lead{font-size:17px;line-height:1.8;color:#b7c0c3;max-width:480px}.actions{display:flex;align-items:center;gap:22px;margin-top:32px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;gap:22px;padding:14px 18px;text-decoration:none;font-size:12px;font-weight:700;transition:transform .18s,background .18s}.button:hover{transform:translateY(-2px)}.button-primary{background:var(--lime);color:#142019}.button-secondary{border-bottom:1px solid #667780;color:var(--paper);padding-inline:0}.meta{margin-top:30px;color:#829198;font:10px ui-monospace,monospace;letter-spacing:.09em}.product-visual{position:relative;min-height:440px;border:1px solid #3b4a52;background:linear-gradient(145deg,#24343e,#111c24 72%);overflow:hidden;box-shadow:0 34px 90px #0005}.visual-top{height:42px;border-bottom:1px solid #ffffff19;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#aebbc0;font:9px ui-monospace,monospace;letter-spacing:.1em}.dots{display:flex;gap:5px}.dots i{display:block;width:6px;height:6px;border-radius:50%;background:#71828a}.desktop{position:absolute;inset:42px 0 0;background:linear-gradient(155deg,#344c58 0%,#1a303c 48%,#101d27 100%);overflow:hidden}.glow{position:absolute;width:330px;height:330px;border-radius:50%;right:7%;top:8%;background:#a9c6d01b;filter:blur(1px)}.horizon{position:absolute;left:-8%;right:-8%;bottom:18%;height:38%;background:linear-gradient(160deg,#516a70,#243b43 60%,#172a33);clip-path:polygon(0 58%,18% 34%,33% 55%,48% 18%,63% 53%,78% 27%,100% 55%,100% 100%,0 100%)}.desktop-window{position:absolute;left:13%;top:20%;width:55%;height:42%;border:1px solid #d8e4e533;background:#17242b9c;backdrop-filter:blur(5px);box-shadow:0 16px 35px #0004}.window-bar{height:22px;border-bottom:1px solid #ffffff20;display:flex;align-items:center;padding:0 9px;gap:5px}.window-bar i{width:4px;height:4px;background:#9daeb3;border-radius:50%}.window-lines{padding:16px}.window-lines b,.window-lines span{display:block;height:4px;background:#dbe4e51c;margin-bottom:9px;width:75%}.window-lines span:nth-child(2){width:53%}.window-lines span:nth-child(3){width:64%}.snow{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff 98%,transparent),radial-gradient(1px 1px at 30% 42%,#fff 98%,transparent),radial-gradient(2px 2px at 54% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 73% 33%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 66% 65%,#fff 98%,transparent),radial-gradient(2px 2px at 23% 76%,#fff 98%,transparent);background-size:210px 180px;animation:drift 22s linear infinite;opacity:.8}.snowline{position:absolute;bottom:0;left:0;right:0;height:14%;background:linear-gradient(0deg,#dce8e8aa,#dce8e800);clip-path:polygon(0 46%,12% 31%,26% 43%,42% 28%,57% 40%,73% 25%,88% 42%,100% 28%,100% 100%,0 100%)}.visual-caption{position:absolute;right:18px;bottom:15px;color:#b6c4c8;font:9px ui-monospace,monospace;letter-spacing:.12em}.visual-index{position:absolute;left:18px;bottom:15px;color:#a4b3b8;font:9px ui-monospace,monospace;letter-spacing:.1em}@keyframes drift{to{background-position:20px 360px}}.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}.strip-item{padding:20px 22px;border-right:1px solid var(--line)}.strip-item:last-child{border:0}.strip-item strong{display:block;font-size:13px;font-weight:600}.strip-item span{display:block;color:var(--quiet);font-size:11px;margin-top:4px}.section{padding:108px 0}.section-head{display:grid;grid-template-columns:.72fr 1.28fr;gap:50px;margin-bottom:52px}.section-head h2{font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.06em;font-weight:570;margin:0;max-width:760px}.section-head p{color:var(--muted);max-width:500px;font-size:14px;margin:18px 0 0}.kicker{color:var(--lime)}.principles{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.principle{padding:27px 28px 32px 0;min-height:210px}.principle+.principle{border-left:1px solid var(--line);padding-left:28px}.principle .num{color:var(--lime);font:10px ui-monospace,monospace}.principle h3{font-size:19px;letter-spacing:-.025em;font-weight:570;margin:20px 0 10px}.principle p{font-size:13px;color:var(--muted);line-height:1.85;margin:0;max-width:330px}.capabilities{background:#e9ece8;color:#152129;padding:100px 0}.capabilities .kicker{color:#60765a}.capabilities .section-head p{color:#5e6b70}.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;border-top:1px solid #c4ceca}.cap{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:25px 0;border-bottom:1px solid #c4ceca}.cap-index{font:10px ui-monospace,monospace;color:#6c7b7d;padding-top:4px}.cap h3{font-size:16px;font-weight:650;margin:0 0 5px}.cap p{font-size:12px;line-height:1.8;color:#5d6a6c;margin:0;max-width:430px}.status{display:inline-block;margin-top:10px;color:#536e56;font:9px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.status.planned{color:#9a6c40}.release{padding:100px 0;background:#17232c}.release-layout{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}.release h2{font-size:clamp(35px,4.8vw,60px);line-height:1.05;letter-spacing:-.06em;font-weight:570;margin:18px 0}.release p{max-width:540px;color:var(--muted);font-size:14px}.release-links{display:flex;flex-direction:column;min-width:270px;border-top:1px solid var(--line)}.release-links a{padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:12px;display:flex;justify-content:space-between;gap:25px}.release-links a span:last-child{color:var(--lime);font:10px ui-monospace,monospace}.release-links a:hover{color:var(--lime)}footer{padding:28px 0;border-top:1px solid #ffffff1c}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.footer-brand{display:flex;align-items:center;gap:10px}.footer-brand img{width:27px;height:27px}.footer-brand strong{font-size:11px;letter-spacing:.18em}.footer-copy{font:9px ui-monospace,monospace;color:var(--quiet);letter-spacing:.07em}.footer-links{display:flex;gap:20px}.footer-links a{font-size:11px;color:#aab5b8;text-decoration:none}.footer-links a:hover{color:var(--lime)}
+    :root {
+      color-scheme: dark;
+      --bg: #0c1218;
+      --bg-soft: #111a22;
+      --paper: #e8ece9;
+      --muted: #8a9aa3;
+      --quiet: #5c6b73;
+      --line: rgba(255,255,255,0.08);
+      --frost: #a8c5d0;
+      --accent: #c5d8a4;
+      --warm: #e8d9b8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--paper);
+      font: 16px/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
 
-    .demo-shell{display:grid;grid-template-columns:1.55fr .75fr;border:1px solid var(--line);background:#14212a}
-    .demo-stage{position:relative;min-height:350px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#395563,#182b36 65%,#101b23)}
-    #kiragi-demo-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
-    .demo-stage-label{position:absolute;left:18px;bottom:14px;color:#b9c8ca;font:9px ui-monospace,monospace;letter-spacing:.13em;pointer-events:none}
-    .demo-controls{padding:24px;display:flex;flex-direction:column;gap:20px}
-    .demo-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-    .demo-modes button,.demo-pause{border:1px solid #51616a;background:#1d2d37;color:#e9efec;padding:10px 12px;font:inherit;font-size:12px;cursor:pointer}
-    .demo-modes button[aria-pressed=true]{background:var(--lime);color:#152129;border-color:var(--lime);font-weight:700}
-    .demo-controls label{display:grid;grid-template-columns:1fr auto;gap:8px;color:#d7e0dd;font-size:12px}
-    .demo-controls output{color:var(--lime);font-variant-numeric:tabular-nums}
-    .demo-controls input{grid-column:1/-1;width:100%;accent-color:var(--lime)}
-    .demo-pause{border-color:var(--lime);color:var(--lime)}
-    .demo-note{margin:0;color:#9eafb2;font-size:11px;line-height:1.65}
-    @media(max-width:750px){.demo-shell{grid-template-columns:1fr}.demo-stage{min-height:280px}.demo-controls{padding:18px}}
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      height: 64px; display: flex; align-items: center;
+      background: linear-gradient(to bottom, rgba(12,18,24,0.92), rgba(12,18,24,0.7) 70%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0.18em; font-size: 13px; }
+    .brand img { width: 28px; height: 28px; }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav a { font-size: 13px; color: var(--muted); transition: color 0.2s; }
+    .nav a:hover { color: var(--paper); }
+    .nav .cta {
+      padding: 8px 16px; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px; color: var(--paper); font-size: 12px; font-weight: 500;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .nav .cta:hover { border-color: var(--frost); background: rgba(168,197,208,0.08); }
 
-    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:38px;padding:70px 0}.product-visual{min-height:390px}.section-head{grid-template-columns:1fr;gap:20px}.release-layout{grid-template-columns:1fr}.release-links{max-width:450px;width:100%}}
-    @media(max-width:600px){.wrap{width:calc(100% - 36px)}.topline{font-size:8px}.topline span:first-child{max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{height:70px}.brand img{width:30px;height:30px}.brand-name{font-size:12px}.nav{gap:15px}.nav a:not(.nav-cta){display:none}.nav .nav-cta{font-size:10px;padding:9px 11px}.hero{padding:58px 0 66px;min-height:0}.hero h1{font-size:55px}.lead{font-size:15px}.product-visual{min-height:300px}.desktop-window{width:66%;left:9%}.strip{grid-template-columns:1fr 1fr}.strip-item{padding:16px;border-bottom:1px solid var(--line)}.strip-item:nth-child(2){border-right:0}.strip-item:nth-child(3),.strip-item:nth-child(4){border-bottom:0}.section,.capabilities,.release{padding:72px 0}.section-head h2{font-size:39px}.principles{grid-template-columns:1fr}.principle{min-height:0;padding:22px 0}.principle+.principle{border-left:0;border-top:1px solid var(--line);padding-left:0}.cap-grid{grid-template-columns:1fr}.cap{padding:21px 0}.release h2{font-size:43px}.footer-inner{align-items:flex-start;flex-direction:column}.footer-copy{line-height:1.7}.footer-links{flex-wrap:wrap}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; padding: 100px 0 60px; position: relative;
+    }
+    .hero-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+    .eyebrow {
+      font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--frost);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(42px, 6.5vw, 72px);
+      line-height: 1.05; letter-spacing: -0.04em; font-weight: 500;
+      margin-bottom: 22px; max-width: 520px;
+    }
+    .hero h1 em { font-style: normal; color: var(--frost); }
+    .lead {
+      font-size: 16px; line-height: 1.75; color: var(--muted);
+      max-width: 420px; margin-bottom: 32px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--paper); color: #0c1218; }
+    .btn-primary:hover { background: #fff; }
+    .btn-ghost {
+      background: transparent; border: 1px solid rgba(255,255,255,0.16); color: var(--paper);
+    }
+    .btn-ghost:hover { border-color: var(--frost); }
+    .meta {
+      font: 11px/1.4 ui-monospace, monospace; color: var(--quiet); letter-spacing: 0.04em;
+    }
+
+    .demo-card {
+      position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--line);
+      background: radial-gradient(ellipse at 50% 20%, #1a2c36 0%, #0e1820 70%);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.45);
+      min-height: 380px;
+    }
+    .demo-card canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+    .demo-label {
+      position: absolute; left: 16px; bottom: 14px;
+      font: 10px ui-monospace, monospace; letter-spacing: 0.12em;
+      color: rgba(200,220,220,0.55); pointer-events: none; z-index: 2;
+    }
+    .demo-controls {
+      position: absolute; right: 12px; top: 12px; z-index: 3;
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+    }
+    .demo-modes { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .demo-modes button, .demo-pause {
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(14,24,32,0.75);
+      color: var(--muted); padding: 6px 10px; font: 11px/1 inherit; border-radius: 5px;
+      cursor: pointer; backdrop-filter: blur(8px); transition: all 0.15s;
+    }
+    .demo-modes button[aria-pressed="true"] {
+      background: var(--frost); color: #0c1218; border-color: var(--frost); font-weight: 600;
+    }
+    .demo-modes button:hover, .demo-pause:hover { border-color: rgba(255,255,255,0.28); color: var(--paper); }
+    .demo-pause { margin-top: 4px; }
+
+    .strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      margin: 0 auto; max-width: 1080px;
+    }
+    .strip-item { padding: 22px 20px; border-right: 1px solid var(--line); }
+    .strip-item:last-child { border-right: 0; }
+    .strip-item strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .strip-item span { font-size: 12px; color: var(--quiet); }
+
+    section { padding: 88px 0; }
+    .section-label {
+      font: 11px ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--frost); margin-bottom: 16px;
+    }
+    section h2 {
+      font-size: clamp(28px, 3.8vw, 42px); font-weight: 500; letter-spacing: -0.03em;
+      line-height: 1.15; margin-bottom: 16px; max-width: 640px;
+    }
+    section .desc { color: var(--muted); max-width: 520px; font-size: 15px; line-height: 1.7; margin-bottom: 40px; }
+
+    .features {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    }
+    .feature {
+      background: var(--bg-soft); padding: 28px 24px;
+    }
+    .feature h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .feature p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    .download {
+      background: var(--bg-soft); border-radius: 14px; padding: 48px 40px;
+      border: 1px solid var(--line); display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center;
+    }
+    .download h2 { margin-bottom: 12px; }
+    .download p { color: var(--muted); font-size: 14px; margin-bottom: 0; }
+    .dl-links { display: flex; flex-direction: column; gap: 0; }
+    .dl-links a {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+      transition: color 0.15s;
+    }
+    .dl-links a:first-child { border-top: 1px solid var(--line); }
+    .dl-links a span:last-child { color: var(--frost); font: 10px ui-monospace, monospace; letter-spacing: 0.08em; }
+    .dl-links a:hover { color: var(--frost); }
+
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .about-grid p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .about-grid a { color: var(--frost); border-bottom: 1px solid transparent; transition: border-color 0.15s; }
+    .about-grid a:hover { border-color: var(--frost); }
+
+    footer {
+      padding: 28px 0; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    footer .brand { font-size: 11px; }
+    footer .brand img { width: 22px; height: 22px; }
+    .footer-copy { font: 11px ui-monospace, monospace; color: var(--quiet); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 12px; color: var(--muted); }
+    .footer-links a:hover { color: var(--paper); }
+
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 36px; }
+      .demo-card { min-height: 300px; }
+      .strip { grid-template-columns: 1fr 1fr; }
+      .strip-item:nth-child(2) { border-right: 0; }
+      .strip-item:nth-child(1), .strip-item:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .features { grid-template-columns: 1fr; }
+      .download { grid-template-columns: 1fr; padding: 32px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 28px; }
+      .nav a:not(.cta) { display: none; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 32px); }
+      .hero h1 { font-size: 36px; }
+      .strip { grid-template-columns: 1fr; }
+      .strip-item { border-right: 0; border-bottom: 1px solid var(--line); }
+      .strip-item:last-child { border-bottom: 0; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap topline"><span>BAĞIMSIZ MASAÜSTÜ YAZILIMI</span><span>KAYNAK KODU AÇIK · TİCARİ DEĞİL</span></div>
-  <header class="wrap">
-    <a class="brand" href="/" aria-label="Kırağı ana sayfa"><img src="/assets/kiragi-icon.svg" alt=""><span><span class="brand-name">KIRAĞI</span><span class="brand-tag">MASAÜSTÜ MEVSİM DENEYİMİ</span></span></a>
-    <nav class="nav" aria-label="Ana menü"><a href="#tarayici-demo">Önizleme</a><a href="#yaklasim">Yaklaşım</a><a href="#ozellikler">Özellikler</a><a href="#hakkinda">Hakkında</a><a href="https://github.com/Nexora88/kis-ruhu">Kaynak kod</a><a class="nav-cta" href="https://github.com/Nexora88/kis-ruhu/releases/latest">Sürümleri incele ↗</a></nav>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Kırağı ana sayfa">
+        <img src="/assets/kiragi-icon.svg" alt="" width="28" height="28">
+        KIRAĞI
+      </a>
+      <nav class="nav" aria-label="Ana menü">
+        <a href="#demo">Önizleme</a>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#indir">İndir</a>
+        <a href="https://github.com/Nexora88/kis-ruhu">GitHub</a>
+        <a class="cta" href="https://github.com/Nexora88/kis-ruhu/releases/latest">Sürümler ↗</a>
+      </nav>
+    </div>
   </header>
+
   <main>
-    <section class="wrap hero">
-      <div>
-        <div class="mono eyebrow">MASAÜSTÜ İÇİN TASARLANDI</div>
-        <h1>Masaüstünüz,<br><span>başka bir mevsim.</span></h1>
-        <p class="lead">Kırağı; masaüstünüzde kar, yağmur, sonbahar yaprakları ve kiraz çiçekleri oluşturur. Efektler ekranınızda süzülür, desteklenen pencere kenarlarında birikir ve imlecinizle etkileşime girer. Yoğunluğu ve görünümünü siz kontrol edersiniz.</p>
-        <div class="actions"><a class="button button-primary" href="https://github.com/Nexora88/kis-ruhu/releases/latest">Son sürümü keşfet <span>↗</span></a><a class="button button-secondary" href="https://github.com/Nexora88/kis-ruhu">GitHub'da projeyi incele</a></div>
-        <div class="meta">WINDOWS 10 / 11 &nbsp;·&nbsp; ÜCRETSİZ &nbsp;·&nbsp; TİCARİ DEĞİL</div>
-      </div>
-      <div class="product-visual" role="img" aria-label="Gerçek uygulama ekran görüntüsü olmayan, kar efektini anlatan temsili web illüstrasyonu">
-        <div class="visual-top"><span>KIRAĞI / DESKTOP LAYER</span><span class="dots"><i></i><i></i><i></i></span></div>
-        <div class="desktop"><div class="glow"></div><div class="desktop-window"><div class="window-bar"><i></i><i></i><i></i></div><div class="window-lines"><b></b><span></span><span></span></div></div><div class="horizon"></div><div class="snow"></div><div class="snowline"></div></div>
-        <div class="visual-index">01 — WINTER / AMBIENCE</div><div class="visual-caption">TEMSİLİ GÖRSEL</div>
+    <section class="hero wrap">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow">Windows · macOS · Linux</p>
+          <h1>Masaüstünüzde<br><em>yaşayan mevsimler.</em></h1>
+          <p class="lead">
+            Kar taneleri süzülür, pencere kenarlarında birikir, imlecinizle dağılır.
+            Yağmur damlaları, sonbahar yaprakları, kiraz çiçekleri.
+            Sakin, hafif ve tamamen sizin kontrolünüzde.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/Nexora88/kis-ruhu/releases/latest">
+              Windows için indir
+            </a>
+            <a class="btn btn-ghost" href="#demo">
+              Önizlemeyi dene
+            </a>
+          </div>
+          <p class="meta">Ücretsiz · Ticari değil · Kaynak kodu açık</p>
+        </div>
+
+        <div class="demo-card" id="demo">
+          <canvas id="kiragi-demo-canvas" aria-label="Tarayıcıda çalışan mevsim efekti önizlemesi"></canvas>
+          <div class="demo-label">KIRAĞI · WEB ÖNİZLEMESİ</div>
+          <div class="demo-controls">
+            <div class="demo-modes" role="group" aria-label="Mevsim seçimi">
+              <button type="button" data-mode="snow" aria-pressed="true">Kar</button>
+              <button type="button" data-mode="rain" aria-pressed="false">Yağmur</button>
+              <button type="button" data-mode="leaves" aria-pressed="false">Yaprak</button>
+              <button type="button" data-mode="blossom" aria-pressed="false">Çiçek</button>
+            </div>
+            <button class="demo-pause" id="demo-pause" type="button" aria-pressed="false">Duraklat</button>
+          </div>
+        </div>
       </div>
     </section>
-    <div class="wrap strip" aria-label="Proje özeti">
+
+    <div class="strip wrap" aria-label="Proje özeti">
       <div class="strip-item"><strong>Arka planda yaşar</strong><span>Masaüstüyle birlikte çalışır</span></div>
-      <div class="strip-item"><strong>Kontrol sizde</strong><span>Efektleri dilediğiniz gibi ayarlayın</span></div>
-      <div class="strip-item"><strong>Hafif tasarım</strong><span>Kaynak kullanımını gözetir</span></div>
-      <div class="strip-item"><strong>Kaynak kodu açık</strong><span>Geliştirme herkese açık</span></div>
+      <div class="strip-item"><strong>Kontrol sizde</strong><span>Yoğunluk, rüzgâr, erime</span></div>
+      <div class="strip-item"><strong>Hafif</strong><span>~%6 CPU · düşük bellek</span></div>
+      <div class="strip-item"><strong>Açık kaynak</strong><span>GitHub’da herkese açık</span></div>
     </div>
 
-    <section class="wrap section" id="tarayici-demo">
-      <div class="section-head"><div class="mono kicker">01 / ETKİLEŞİMLİ ÖNİZLEME</div><div><h2>Mevsimi değiştirin. Efekti kendiniz deneyin.</h2><p>Bu alan, web sayfası içinde çalışan bağımsız bir görsel önizlemedir. Masaüstü uygulamasının gerçek ekran görüntüsü veya uygulama motorunun birebir kaydı değildir.</p></div></div>
-      <div class="demo-shell">
-        <div class="demo-stage"><canvas id="kiragi-demo-canvas" aria-label="Tarayıcıda çalışan mevsim efekti önizlemesi"></canvas><div class="demo-stage-label">KIRAĞI / WEB ÖNİZLEMESİ</div></div>
-        <div class="demo-controls">
-          <div class="demo-modes" role="group" aria-label="Mevsim seçimi">
-            <button type="button" data-mode="snow" aria-pressed="true">Kar</button><button type="button" data-mode="rain" aria-pressed="false">Yağmur</button><button type="button" data-mode="leaves" aria-pressed="false">Sonbahar</button><button type="button" data-mode="blossom" aria-pressed="false">İlkbahar</button>
-          </div>
-          <label>Yoğunluk <output id="demo-intensity-value">55%</output><input id="demo-intensity" type="range" min="10" max="100" value="55"></label>
-          <label>Rüzgâr <output id="demo-wind-value">25%</output><input id="demo-wind" type="range" min="0" max="100" value="25"></label>
-          <button class="demo-pause" id="demo-pause" type="button" aria-pressed="false">Önizlemeyi duraklat</button>
-          <p class="demo-note">Yalnızca bu tarayıcı önizlemesini etkiler; bilgisayarınızdaki Kırağı uygulamasının ayarlarını değiştirmez.</p>
+    <section class="wrap" id="ozellikler">
+      <p class="section-label">Özellikler</p>
+      <h2>Günlük kullanım için düşünülmüş.</h2>
+      <p class="desc">
+        Kırağı, masaüstünüze dikkat dağıtmayan bir atmosfer katmanı ekler.
+        Efektler birikir, kayar, erir — ve istediğiniz zaman durur.
+      </p>
+      <div class="features">
+        <article class="feature">
+          <h3>Masaüstü katmanı</h3>
+          <p>Şeffaf efekt katmanı. Kar pencere kenarlarında birikir, imleçle dağılır, sürüklenince kayar.</p>
+        </article>
+        <article class="feature">
+          <h3>Dört mevsim</h3>
+          <p>Kar, yağmur, sonbahar yaprakları ve ilkbahar kiraz çiçekleri. İstediğiniz an değiştirebilirsiniz.</p>
+        </article>
+        <article class="feature">
+          <h3>Yoğunluk & rüzgâr</h3>
+          <p>Tasarruf, dengeli, canlı ve yoğun profiller. Rüzgâr yönü ve gücü ayarlanabilir.</p>
+        </article>
+        <article class="feature">
+          <h3>Düşük kaynak</h3>
+          <p>Tek çekirdeğin yaklaşık %6’sı ve ~65 MB bellek. Pil ve düşük güç modunda daha da az.</p>
+        </article>
+        <article class="feature">
+          <h3>Ekran görüntüsü temiz</h3>
+          <p>Varsayılan olarak ekran görüntülerinde ve paylaşımda görünmez. İsterseniz açabilirsiniz.</p>
+        </article>
+        <article class="feature">
+          <h3>Türkçe arayüz</h3>
+          <p>Menü, ayarlar, bildirimler ve kurulum metinleri tamamen Türkçe.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" id="indir">
+      <div class="download">
+        <div>
+          <p class="section-label">İndirme</p>
+          <h2>İnceleyin. Deneyin. Katılın.</h2>
+          <p>
+            Kırağı bağımsız geliştirilen, ücretsiz ve ticari olmayan bir projedir.
+            Güncel paketler, SHA-256 doğrulama ve sürüm notları GitHub Releases’ta.
+          </p>
+        </div>
+        <div class="dl-links">
+          <a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Kurulum.exe">
+            <span>Windows kurulum (EXE)</span><span>İNDİR</span>
+          </a>
+          <a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Portable.zip">
+            <span>Taşınabilir paket (ZIP)</span><span>İNDİR</span>
+          </a>
+          <a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64.exe">
+            <span>Tek dosya uygulama</span><span>İNDİR</span>
+          </a>
+          <a href="https://github.com/Nexora88/kis-ruhu/releases/latest">
+            <span>Tüm sürümler & doğrulama</span><span>GÖRÜNTÜLE</span>
+          </a>
+          <a href="https://github.com/Nexora88/kis-ruhu">
+            <span>Kaynak kod & katkı</span><span>GITHUB</span>
+          </a>
         </div>
       </div>
     </section>
-    <section class="wrap section" id="yaklasim">
-      <div class="section-head"><div class="mono kicker">01 / TASARIM YAKLAŞIMI</div><div><h2>Yazılım yolunuza çıkmamalı. Ortamınıza uyum sağlamalı.</h2><p>Kırağı'nın odağında tek bir fikir var: bilgisayarınızı daha kişisel hissettiren, ama dikkatinizi ve kontrolünüzü elinizden almayan bir masaüstü deneyimi.</p></div></div>
-      <div class="principles">
-        <article class="principle"><div class="num">01 — SADELİK</div><h3>İşinize alan bırakır</h3><p>Efektler masaüstünün bir parçası olarak tasarlanır. Arayüz, ayar ve etkileşimler ihtiyaç duyduğunuzda ulaşabileceğiniz yerde kalır.</p></article>
-        <article class="principle"><div class="num">02 — KONTROL</div><h3>Nasıl çalışacağına siz karar verin</h3><p>Yoğunluk, rüzgâr ve uygulama davranışları için ayarlar. İstediğiniz zaman durdurabileceğiniz, değiştirebileceğiniz bir deneyim.</p></article>
-        <article class="principle"><div class="num">03 — ŞEFFAFLIK</div><h3>Ne sunduğumuzu açıkça anlatırız</h3><p>Kaynak kodu, sürüm geçmişi ve geliştirme süreci erişilebilir. Hazır olmayan bir özelliği tamamlanmış gibi göstermeyiz.</p></article>
-      </div>
-    </section>
-    <section class="capabilities" id="ozellikler">
-      <div class="wrap">
-        <div class="section-head"><div class="mono kicker">02 / ÜRÜN YETENEKLERİ</div><div><h2>Günlük kullanım için düşünülmüş ayrıntılar.</h2><p>Kırağı'nın temel deneyimi masaüstü katmanı ve mevsim efektleri etrafında şekillenir. Platforma göre kullanılabilirlik ve davranış değişebilir; güncel kapsamı sürüm notlarında takip edebilirsiniz.</p></div></div>
-        <div class="cap-grid">
-          <article class="cap"><div class="cap-index">01</div><div><h3>Masaüstü katmanı</h3><p>Şeffaf, masaüstü üzerinde çalışan efekt katmanı. Karın pencere kenarlarında birikmesi ve etkileşimle dağılması.</p><span class="status">TEMEL DENEYİM</span></div></article>
-          <article class="cap"><div class="cap-index">02</div><div><h3>Mevsim seçenekleri</h3><p>Karın yanında yağmur, sonbahar yaprakları ve ilkbahar efektleriyle değişen masaüstü atmosferi.</p><span class="status">SÜRÜME GÖRE DEĞİŞİR</span></div></article>
-          <article class="cap"><div class="cap-index">03</div><div><h3>Yoğunluk ve rüzgâr</h3><p>Efekt yoğunluğunu ve hareket karakterini kullanımınıza göre düzenlemeye yönelik kontroller.</p><span class="status">GELİŞTİRİLİYOR</span></div></article>
-          <article class="cap"><div class="cap-index">04</div><div><h3>Uygulama profilleri</h3><p>Farklı çalışma koşullarında masaüstü davranışını uyarlamak için profil yaklaşımı.</p><span class="status">PLATFORM KAPSAMINI İNCELEYİN</span></div></article>
-          <article class="cap"><div class="cap-index">05</div><div><h3>Performans odağı</h3><p>Kaynak tüketimini gözeten ayarlar ve düşük donanımlı sistemlerde daha ölçülü çalışma hedefi.</p><span class="status">TASARIM ÖNCELİĞİ</span></div></article>
-          <article class="cap"><div class="cap-index">06</div><div><h3>Açık geliştirme süreci</h3><p>Değişiklikler, hata kayıtları ve sürüm çalışmaları herkese açık depoda takip edilebilir.</p><span class="status">GITHUB ÜZERİNDEN</span></div></article>
-        </div>
-      </div>
-    </section>
-    <section class="release" id="indir">
-      <div class="wrap release-layout">
-        <div><div class="mono kicker">03 / İNDİRME VE KATILIM</div><h2>İnceleyin. Deneyin.<br>Geliştirmeye katılın.</h2><p>Kırağı bağımsız geliştirilen, ücretsiz ve ticari olmayan bir projedir. Kaynak kodu incelenebilir; kullanım ve dağıtım PolyForm Noncommercial 1.0.0 lisansına tabidir. Güncel Windows paketlerini, sürüm notlarını ve doğrulama bilgilerini resmî GitHub sürüm sayfasında bulabilirsiniz. Kod deposu katkılara ve yapıcı geri bildirime açıktır.</p></div>
-        <div class="release-links"><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Kurulum.exe"><span>Windows kurulum paketi · EXE</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64-Portable.zip"><span>Taşınabilir paket · ZIP</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64.exe"><span>Tek dosya uygulama · EXE</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest/download/Kiragi-Windows-x64.msix"><span>Windows paketi · MSIX</span><span>İNDİR ↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/releases/latest"><span>Tüm sürümler ve doğrulama notları</span><span>↗</span></a><a href="https://github.com/Nexora88/kis-ruhu"><span>Kaynak kod ve katkı</span><span>↗</span></a><a href="https://github.com/Nexora88/kis-ruhu/issues"><span>Hata bildirimi ve öneriler</span><span>↗</span></a></div>
+
+    <section class="wrap" id="hakkinda">
+      <p class="section-label">Hakkında</p>
+      <h2>Bağımsız. Açık. Ticari değil.</h2>
+      <div class="about-grid">
+        <p>
+          Kırağı, Ahmet Eymen Bakraç tarafından bağımsız olarak geliştirilmektedir.
+          Proje, Mykhailo Bezruchko’nun <a href="https://github.com/mbezruchko/Snowhush" target="_blank" rel="noopener">Snowhush</a>
+          kaynak kodundan çatallanmıştır. Özgün motorun telif hakları ilgili hak sahibine aittir;
+          Kırağı markası ve bu fork’taki geliştirmeler ayrıdır.
+        </p>
+        <p>
+          Lisans: <a href="https://github.com/Nexora88/kis-ruhu/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.
+          Ticari kullanım bu lisans kapsamında izinli değildir.
+          Hata bildirimi ve öneriler için <a href="https://github.com/Nexora88/kis-ruhu/issues" target="_blank" rel="noopener">Issues</a> sayfasını kullanabilirsiniz.
+        </p>
       </div>
     </section>
   </main>
-  <section class="wrap section" id="hakkinda"><div class="section-head"><div class="mono kicker">04 / HAKKINDA VE LİSANS</div><div><h2>Bağımsız geliştirme. Kaynak kodu açık. Ticari olmayan proje.</h2><p>Kırağı, Ahmet Eymen Bakraç tarafından bağımsız olarak geliştirilmektedir. Proje, Mykhailo Bezruchko tarafından geliştirilen Snowhush kaynak kodundan çatallanmıştır. Özgün proje ve katkıları için <a href="https://github.com/mbezruchko/Snowhush">Snowhush deposunu</a> ziyaret edin.</p><p>Kırağı ticari olmayan bir hobi/topluluk projesidir. Kaynak kodu ve dağıtım PolyForm Noncommercial License 1.0.0 koşullarına tabidir. Ticari kullanım bu lisans kapsamında izinli değildir; lisans metnini inceleyin.</p><p><a href="https://github.com/Nexora88/kis-ruhu/blob/main/LICENSE">Lisans metni</a> · <a href="https://github.com/Nexora88/kis-ruhu">Kırağı kaynak kodu</a></p></div></div></section>
-  <footer><div class="wrap footer-inner"><div class="footer-brand"><img src="/assets/kiragi-icon.svg" alt=""><strong>KIRAĞI</strong></div><div class="footer-copy">GELİŞTİREN: AHMET EYMEN BAKRAÇ · TİCARİ OLMAYAN PROJE · © 2026</div><div class="footer-links"><a href="https://github.com/Nexora88/kis-ruhu">GitHub</a><a href="https://github.com/Nexora88/kis-ruhu/releases">Sürümler</a><a href="/privacy.html">Gizlilik</a></div></div></footer>
 
-<script>
-(()=> {
- const canvas=document.getElementById('kiragi-demo-canvas'); if(!canvas) return;
- const ctx=canvas.getContext('2d'); if(!ctx) return;
- const modes=['snow','rain','leaves','blossom']; let mode='snow', intensity=55, wind=25, paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches, particles=[],w=0,h=0,last=0;
- const colors={snow:'#f4fbff',rain:'#a9d9eb',leaves:'#c98b4c',blossom:'#f3b5c8'};
- function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);particles=[];}
- new ResizeObserver(resize).observe(canvas); resize();
- function spawn(){const rain=mode==='rain';return {x:Math.random()*w,y:-10-Math.random()*h,vx:(Math.random()-.5)*.35,vy:rain?3+Math.random()*5:.45+Math.random()*1.7,size:rain?1+Math.random()*1.5:1.5+Math.random()*3,rot:Math.random()*6.28,spin:(Math.random()-.5)*.05};}
- function draw(t){requestAnimationFrame(draw);if(paused||!w||!h)return;const dt=Math.min((t-last)/16.67||1,2);last=t;ctx.clearRect(0,0,w,h);
- const target=Math.round(intensity*(mode==='rain'?1.5:1.1));while(particles.length<target)particles.push(spawn());while(particles.length>target)particles.pop();
- ctx.fillStyle='#dbe8e8';ctx.globalAlpha=.18;ctx.fillRect(0,h-7,w,7);ctx.globalAlpha=1;
- for(const p of particles){p.x+=(p.vx+wind/100*1.9)*dt;p.y+=p.vy*dt;p.rot+=p.spin*dt;if(p.y>h+10||p.x>w+10||p.x< -10){Object.assign(p,spawn());}
- ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=colors[mode];ctx.strokeStyle=colors[mode];ctx.globalAlpha=.55+Math.random()*.4;
- if(mode==='rain'){ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-wind/35,8);ctx.stroke();}
- else if(mode==='leaves'||mode==='blossom'){ctx.beginPath();ctx.ellipse(0,0,p.size*1.5,p.size*.7,0,0,Math.PI*2);ctx.fill();}
- else{ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();}
- ctx.restore();}
- ctx.globalAlpha=1;
- }
- requestAnimationFrame(draw);
- document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));particles=[];}));
- const i=document.getElementById('demo-intensity'),v=document.getElementById('demo-wind');
- i.addEventListener('input',()=>{intensity=+i.value;document.getElementById('demo-intensity-value').textContent=intensity+'%';});
- v.addEventListener('input',()=>{wind=+v.value;document.getElementById('demo-wind-value').textContent=wind+'%';});
- const pauseButton=document.getElementById('demo-pause');pauseButton.setAttribute('aria-pressed',String(paused));pauseButton.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';pauseButton.addEventListener('click',e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Önizlemeyi sürdür':'Önizlemeyi duraklat';});
-})();
-</script>
+  <footer class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/kiragi-icon.svg" alt="" width="22" height="22">
+      KIRAĞI
+    </a>
+    <span class="footer-copy">© 2026 · PolyForm Noncommercial · Bağımsız proje</span>
+    <div class="footer-links">
+      <a href="https://github.com/Nexora88/kis-ruhu">GitHub</a>
+      <a href="/privacy.html">Gizlilik</a>
+      <a href="https://github.com/Nexora88/kis-ruhu/blob/main/LICENSE">Lisans</a>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById('kiragi-demo-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, particles = [], mode = 'snow', intensity = 55, wind = 25, paused = false, last = 0;
+    const colors = { snow: '#e8f0f0', rain: '#a8c0d0', leaves: '#c4a06a', blossom: '#f0c8d8' };
+
+    function resize() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * d);
+      canvas.height = Math.round(h * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      particles = [];
+    }
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    function spawn() {
+      const rain = mode === 'rain';
+      return {
+        x: Math.random() * w,
+        y: -10 - Math.random() * h * 0.3,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: rain ? 2.8 + Math.random() * 4.5 : 0.4 + Math.random() * 1.6,
+        size: rain ? 1 + Math.random() * 1.4 : 1.4 + Math.random() * 2.8,
+        rot: Math.random() * 6.28,
+        spin: (Math.random() - 0.5) * 0.04
+      };
+    }
+
+    function draw(t) {
+      requestAnimationFrame(draw);
+      if (paused || !w || !h) return;
+      const dt = Math.min((t - last) / 16.67 || 1, 2);
+      last = t;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(200,220,220,0.06)';
+      ctx.fillRect(0, h - 18, w, 18);
+
+      const target = Math.round(intensity * (mode === 'rain' ? 1.6 : 1.15));
+      while (particles.length < target) particles.push(spawn());
+      while (particles.length > target) particles.pop();
+
+      for (const p of particles) {
+        p.x += (p.vx + wind / 100 * 1.8) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.spin * dt;
+        if (p.y > h + 12 || p.x > w + 12 || p.x < -12) Object.assign(p, spawn());
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = colors[mode];
+        ctx.strokeStyle = colors[mode];
+        ctx.globalAlpha = 0.5 + Math.random() * 0.4;
+
+        if (mode === 'rain') {
+          ctx.lineWidth = p.size;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-wind / 40, 9);
+          ctx.stroke();
+        } else if (mode === 'leaves' || mode === 'blossom') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(draw);
+
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        particles = [];
+      });
+    });
+
+    const pauseBtn = document.getElementById('demo-pause');
+    pauseBtn.addEventListener('click', e => {
+      paused = !paused;
+      e.currentTarget.setAttribute('aria-pressed', String(paused));
+      e.currentTarget.textContent = paused ? 'Sürdür' : 'Duraklat';
+    });
+  })();
+  </script>
 </body>
 </html>
