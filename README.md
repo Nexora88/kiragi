@@ -28,7 +28,12 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 - **Yoğunluk profilleri:** Tasarruf, Dengeli, Canlı ve Yoğun.
 - **Rüzgâr seçenekleri:** Durgun, Esinti ve Poyraz.
 - **Düşük donanım odağı:** Gereksiz arka plan yükünü azaltmaya ve hafif profilde çalışmaya öncelik.
-- **Performans görünürlüğü:** CPU ve bellek kullanımını ölçmeye yönelik raporlama.
+- **Performans görünürlüğü:** Windows üzerinde CPU ve bellek ölçümleri ve günlük raporu.
+- **Mikrofon seviyesi tepkisi (Windows):** İsteğe bağlı olarak varsayılan mikrofonun anlık tepe seviyesini rüzgâr katkısına dönüştürür. Ses kaydı yapmaz; doğrudan müzik dosyası/sistem sesi analiz etmez.
+- **Klavye rüzgârı (Windows):** Yazma etkinliğine göre kısa süreli rüzgâr katkısı.
+- **Canlı hava (Windows):** İzin verilen yaklaşık konumla Open-Meteo güncel hava verisi.
+- **Odak araçları (Windows):** 25/5 Pomodoro, Mola modu ve tam ekran akıllı duraklatma.
+- **Akıllı uygulama profilleri (Windows):** VS Code, tarayıcı ve oyun kullanımına göre profil davranışı.
 - **Kalıcı tercihler:** Kullanıcı ayarlarının yeniden başlatma sonrasında korunması.
 - **Türkçe arayüz:** Menü, ayar, bildirim ve kurulum metinleri.
 
@@ -36,7 +41,7 @@ Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün �
 
 ## Web sitesi ve paylaşım
 
-Tanıtım sayfası `site/` dizinindedir; mevsim takvimi önizlemesi, ürün farkları, indirme seçenekleri ve X paylaşım bağlantısı içerir. Vercel projesi bağlandıktan sonra canlı adres bu bölümde duyurulacaktır.
+Tanıtım sayfası `site/` dizinindedir. Statik sayfa Vercel üzerinde `site/` kök diziniyle yayımlanacak şekilde hazırlanmıştır. Ürün sayfası mevcut özelliklerle yol haritasını ayrı gösterir; indirme bağlantıları GitHub Releases varlıklarına yönelir. Canlı alan adı ve dağıtım durumu doğrulanmadan resmî web adresi ilan edilmez.
 
 ## İndirme
 
@@ -44,7 +49,7 @@ Windows sürümünde kurulum EXE, tek dosyalık uygulama EXE, taşınabilir ZIP 
 
 **[Kırağı sürümlerini görüntüle](https://github.com/Nexora88/kis-ruhu/releases)**
 
-İlk Kırağı sürümü yayımlanana kadar bu sayfada indirilebilir paket bulunmayabilir. Eski Snowhush paketlerini Kırağı'nın resmî sürümü gibi sunmuyoruz.
+En güncel Windows ve Linux paketleri sürüm sayfasındaki varlıklardan indirilir. Her sürümde SHA-256 doğrulama dosyası bulunur. macOS derlemesi CI ile doğrulanır; indirilebilir macOS paketi henüz resmî dağıtım varlığı değildir.
 
 ## Platformlar
 
