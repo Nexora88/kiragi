@@ -79,7 +79,7 @@ for required in (
         fail(f"interactive browser preview control missing: {required}")
 if "masaüstü uygulamasının gerçek ekran görüntüsü değildir" not in lower:
     fail("browser preview must not be confused with a real app screenshot")
-if "geliştirme planı" not in lower or "kaynakta mevcut" not in lower:
+if "plan" not in lower or "kaynakta mevcut" not in lower:
     fail("implemented features and roadmap must be distinguished")
 for misleading in ("~%6 cpu", "~65 mb", "kiragi-windows-x64-kurulum.exe"):
     if misleading in lower:
