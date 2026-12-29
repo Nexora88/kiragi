@@ -16,6 +16,7 @@ linux_prefs = read("linux/src/prefs.rs")
 mac_app = read("Sources/Snowhush/AppDelegate.swift")
 metrics = read("windows/src/metrics.rs")
 store_pack = read("windows/store/pack.ps1")
+setup = read("windows/src/bin/setup.rs")
 snow = read("windows/src/snow.rs")
 en = read("locales/en.strings")
 tr = read("locales/tr.strings")
@@ -67,6 +68,7 @@ checks = {
     "Tray menu identifies the Kırağı control center": 'Entry::Header(tr("control.center").to_string())' in app and '"control.center" = "Kırağı Kontrol Merkezi"' in tr,
     "Tray menu credits the developer": 'Entry::Header(tr("developer").to_string())' in app and '"developer" = "Geliştiren: Ahmet Eymen Bakraç"' in tr,
     "Installed-app publisher identifies the developer": 'w!("Publisher"), "Ahmet Eymen Bakraç"' in install,
+    "Installer launches Kırağı immediately after installation": "install::launch(&exe);" in setup,
 }
 
 failed = [name for name, passed in checks.items() if not passed]
