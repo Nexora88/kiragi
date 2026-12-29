@@ -49,6 +49,8 @@ pub struct Settings {
     pub git_rain: bool,
     /// Snowballs thrown, counted to three: until then the round tells how to throw.
     pub fight_throws: u32,
+    /// Automatically apply local profiles for supported foreground applications.
+    pub smart_profiles: bool,
     pub welcomed: bool,
     /// Unix seconds of the first run, or 0 for an install older than the stamp.
     pub installed_at: u32,
@@ -116,6 +118,7 @@ impl Settings {
             seasonal_calendar: read(w!("seasonalCalendar")).is_some_and(|v| v != 0),
             git_rain: read(w!("gitRain")).is_some_and(|v| v != 0),
             fight_throws: read(w!("fightThrows")).map_or(0, |v| v.min(3)),
+            smart_profiles: read(w!("smartProfiles")).is_some_and(|v| v != 0),
             welcomed,
             installed_at,
             halloween: Choice { on: read(w!("halloweenOn")).is_some_and(|v| v != 0), skipped: read(w!("halloweenSkipped")).unwrap_or(0) },
@@ -148,6 +151,7 @@ impl Settings {
         write(w!("gitRain"), self.git_rain as u32);
         write(w!("welcomed"), self.welcomed as u32);
         write(w!("installedAt"), self.installed_at);
+        write(w!("smartProfiles"), self.smart_profiles as u32);
         write(w!("halloweenOn"), self.halloween.on as u32);
         write(w!("halloweenSkipped"), self.halloween.skipped);
         write(w!("newYearOn"), self.new_year.on as u32);
