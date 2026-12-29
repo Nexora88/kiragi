@@ -10,7 +10,7 @@
 
 Kırağı, Windows, macOS ve Linux masaüstünde çalışan yerel bir mevsim deneyimidir. Kar taneleri ekranınızda süzülür; desteklenen yüzeylerde birikir, imlecinizle dağılır ve ayarlarınıza göre erir. Yağmur damlaları, sonbahar yaprakları ve ilkbahar çiçekleriyle masaüstünüz mevsime göre değişir.
 
-Kırağı, gerçek Snowhush kaynak kodu üzerine geliştirilen bağımsız bir topluluk fork'udur. Bu depo; Kırağı'nın Türkçe deneyimini, marka kimliğini, ürün geliştirmelerini ve dağıtım çalışmalarını bir araya getirir.
+Kırağı, gerçek Snowhush kaynak kodu üzerine geliştirilen bağımsız bir topluluk fork'udur. Kırağı, Ahmet Eymen Bakraç tarafından geliştirilmektedir. Bu depo; Kırağı'nın Türkçe deneyimini, marka kimliğini, ürün geliştirmelerini ve dağıtım çalışmalarını bir araya getirir.
 
 ## Mevsim deneyimleri
 
@@ -35,6 +35,8 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
 
 ## Web sitesi ve paylaşım
+
+Web sitesinde ayrıca masaüstü uygulamasının gerçek görüntüsü olarak sunulmayan, yalnızca tarayıcıda çalışan etkileşimli bir mevsim önizlemesi bulunur. Gerçek uygulama ekran görüntüleri, çalışan uygulamadan alındıktan sonra ayrıca yayımlanacaktır.
 
 Tanıtım sayfası `site/` dizinindedir; mevsim takvimi önizlemesi, ürün farkları, indirme seçenekleri ve X paylaşım bağlantısı içerir. Vercel projesi bağlandıktan sonra canlı adres bu bölümde duyurulacaktır.
 
@@ -87,11 +89,17 @@ python scripts/check-branding.py
 5. Her değişikliği GitHub Actions ve gerçek Windows testiyle doğrula.
 6. Test edilmemiş bir derlemeyi başarılı olarak tanıtma.
 
+## Geliştirici, kaynak ve lisans
+
+**Geliştirici:** Ahmet Eymen Bakraç.
+
+Kırağı bağımsız olarak geliştirilen, ücretsiz ve ticari olmayan bir hobi/topluluk projesidir. Kaynak kodu incelenebilir ve katkılara açıktır; ancak bu durum ticari kullanım izni vermez. Proje, PolyForm Noncommercial License 1.0.0 koşullarına tabidir.
+
 ## Kaynak ve lisans
 
-Kırağı, [Mykhailo Bezruchko'nun Snowhush projesinden](https://github.com/mbezruchko/Snowhush) çatallanmıştır. Özgün motorun ve yukarı akış kodunun telif hakları ilgili hak sahibine aittir. Kırağı markası ve bu fork'ta yapılan geliştirmeler özgün motorun yazarlığı iddiası değildir.
+Kırağı, [Mykhailo Bezruchko'nun Snowhush projesinden](https://github.com/mbezruchko/Snowhush) çatallanmıştır. Özgün Snowhush motoru ve yukarı akış kodu için telif ve kaynak atfı korunur. Özgün motorun ve yukarı akış kodunun telif hakları ilgili hak sahibine aittir. Kırağı markası ve bu fork'ta yapılan geliştirmeler özgün motorun yazarlığı iddiası değildir.
 
-Lisans: [PolyForm Noncommercial License 1.0.0](LICENSE). Ticari kullanım veya dağıtım için hak sahibinden ayrıca izin alınmalıdır.
+Lisans: [PolyForm Noncommercial License 1.0.0](LICENSE). Lisans ticari olmayan amaçlara izin verir; ticari kullanım bu lisans kapsamında değildir. Ticari kullanım düşünülüyorsa hak sahibinden ayrıca yazılı izin alınmalıdır.
 
 **Korunması gereken zorunlu bildirim:**
 
