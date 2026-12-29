@@ -66,25 +66,22 @@ for phrase in (
 ):
     if phrase not in lower:
         fail(f"missing product identity or attribution: {phrase}")
-for section_id in ("tarayici-demo", "yaklasim", "ozellikler", "indir", "hakkinda"):
+for section_id in ('deneyim', 'mevsimler', 'indir', 'proje'):
     if section_id not in parser.ids:
-        fail(f"missing primary page section: {section_id}")
-for required in (
-    'id="kiragi-demo-canvas"',
-    'data-mode="snow"',
-    'id="demo-intensity"',
-    'id="demo-wind"',
-):
-    if required not in html:
-        fail(f"interactive browser preview control missing: {required}")
-if "masaüstü uygulamasının gerçek ekran görüntüsü değildir" not in lower:
-    fail("browser preview must not be confused with a real app screenshot")
-if "plan" not in lower or "kaynakta mevcut" not in lower:
-    fail("implemented features and roadmap must be distinguished")
-for misleading in ("~%6 cpu", "~65 mb", "kiragi-windows-x64-kurulum.exe"):
+        fail(f'missing primary page section: {section_id}')
+if 'src="/assets/kiragi-logo.svg"' not in html:
+    fail('large Kırağı brand artwork must be used in the hero')
+if 'alt="Kırağı' not in html:
+    fail('hero brand artwork needs descriptive alternative text')
+if '<canvas' in lower or 'requestanimationframe' in lower or 'tarayıcı-demo' in lower:
+    fail('fake browser preview must be removed from the product site')
+if 'gerçek masaüstü katmanında' not in lower:
+    fail('page must clearly describe the desktop product')
+if 'geliştirme planı' not in lower or 'kaynakta mevcut' not in lower:
+    fail('implemented features and roadmap must be distinguished')
+for misleading in ('~%6 cpu', '~65 mb', 'kiragi-windows-x64-kurulum.exe'):
     if misleading in lower:
-        fail(f"unverified performance or direct-download claim found: {misleading}")
-
+        fail(f'unverified performance or direct-download claim found: {misleading}')
 for forbidden in ("Trakya", "Edirne", "Meriç", "Selimiye", "Indiana"):
     if forbidden.casefold() in lower:
         fail(f"regional or reference-project branding must not appear: {forbidden}")
