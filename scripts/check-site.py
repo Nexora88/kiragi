@@ -79,6 +79,9 @@ if 'gerçek masaüstü katmanında' not in lower:
     fail('page must clearly describe the desktop product')
 if 'plan' not in lower or 'kaynakta mevcut' not in lower:
     fail('implemented features and roadmap must be distinguished')
+for phrase in ('mikrofon girişinin anlık seviyesi', 'müzik dosyalarını doğrudan analiz etmez', 'canlı hava durumu', 'odak ve mola araçları', 'akıllı uygulama profilleri'):
+    if phrase not in lower:
+        fail(f'missing Windows feature disclosure: {phrase}')
 for misleading in ('~%6 cpu', '~65 mb', 'kiragi-windows-x64-kurulum.exe'):
     if misleading in lower:
         fail(f'unverified performance or direct-download claim found: {misleading}')
