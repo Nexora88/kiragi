@@ -36,9 +36,7 @@ Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün �
 
 ## Web sitesi ve paylaşım
 
-Web sitesinde ayrıca masaüstü uygulamasının gerçek görüntüsü olarak sunulmayan, yalnızca tarayıcıda çalışan etkileşimli bir mevsim önizlemesi bulunur. Gerçek uygulama ekran görüntüleri, çalışan uygulamadan alındıktan sonra ayrıca yayımlanacaktır.
-
-Tanıtım sayfası `site/` dizinindedir; mevsim takvimi önizlemesi, ürün farkları, indirme seçenekleri ve X paylaşım bağlantısı içerir. Vercel projesi bağlandıktan sonra canlı adres bu bölümde duyurulacaktır.
+Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geliştirme planının ayrımı, GitHub Releases bağlantısı ve gizlilik açıklamasını içerir. Tarayıcıda çalışan sahte bir uygulama demosu veya gerçek uygulama ekran görüntüsü olduğu iddia edilen temsili görsel kullanılmaz. Gerçek ekran görüntüleri yalnızca çalışan masaüstü uygulamasından alındıktan sonra yayımlanacaktır.
 
 ## İndirme
 
