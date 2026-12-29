@@ -168,6 +168,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let mut paused = false;
     let mut smart_pause_enabled = false;
     let mut audio_wind = 0u32;
+    let mut weather_wind: Option<Wind> = None;
     let mut budget = PowerBudget::Full;
     let mut spooky = halloween::shows(&settings);
     let mut festive = new_year::shows(&settings);
@@ -251,9 +252,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 Command::Wind { wind, random } => {
                     settings.wind = wind;
                     settings.wind_random = random;
-                    let blowing = blowing(&settings)
-                        + Wind::new(typing_wind, settings.wind.direction).vector()
-                        + Wind::new(audio_wind, settings.wind.direction).vector();
+                    let blowing = effective_wind(&settings, weather_wind, typing_wind, audio_wind);
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
@@ -262,9 +261,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::TypingWind(percent) => {
                     typing_wind = u32::from(percent.min(25));
-                    let blowing = blowing(&settings)
-                        + Wind::new(typing_wind, settings.wind.direction).vector()
-                        + Wind::new(audio_wind, settings.wind.direction).vector();
+                    let blowing = effective_wind(&settings, weather_wind, typing_wind, audio_wind);
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
@@ -330,9 +327,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::Weather(effect) => {
                     let modes = effect.and_then(|value| value.mode).map(|mode| vec![mode]).unwrap_or_else(|| settings.picked.modes());
-                    let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings))
-                        + Wind::new(typing_wind, settings.wind.direction).vector()
-                        + Wind::new(audio_wind, settings.wind.direction).vector();
+                    weather_wind = effect.map(|value| value.wind);
+                    let wind = effective_wind(&settings, weather_wind, typing_wind, audio_wind);
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_modes(&modes);
@@ -375,9 +371,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::AudioWind(percent) => {
                     audio_wind = u32::from(percent.min(15));
-                    let blowing = blowing(&settings)
-                        + Wind::new(typing_wind, settings.wind.direction).vector()
-                        + Wind::new(audio_wind, settings.wind.direction).vector();
+                    let blowing = effective_wind(&settings, weather_wind, typing_wind, audio_wind);
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
@@ -1081,6 +1075,12 @@ fn new_simulation(monitor: &Monitor, settings: &Settings) -> SnowSimulation {
 /// The wind blowing now: as set, or where it has wandered to.
 fn blowing(settings: &Settings) -> V2 {
     if settings.wind_random { wind::wandering_now() } else { settings.wind.vector() }
+}
+
+fn effective_wind(settings: &Settings, weather: Option<Wind>, typing: u32, audio: u32) -> V2 {
+    weather.map(|wind| wind.vector()).unwrap_or_else(|| blowing(settings))
+        + Wind::new(typing, settings.wind.direction).vector()
+        + Wind::new(audio, settings.wind.direction).vector()
 }
 
 fn power_budget() -> PowerBudget {
