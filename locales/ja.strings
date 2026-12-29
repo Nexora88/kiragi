@@ -108,3 +108,7 @@
 "wind.breeze" = "そよ風";
 "wind.poyraz" = "ポヤズ";
 "performance.report" = "パフォーマンスレポートを開く";
+
+/* Kırağı control center and developer credit. */
+"control.center" = "Kırağı コントロールセンター";
+"developer" = "開発者: Ahmet Eymen Bakraç";
