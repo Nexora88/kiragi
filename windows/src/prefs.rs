@@ -56,6 +56,8 @@ pub struct Settings {
     pub installed_at: u32,
     pub halloween: Choice,
     pub new_year: Choice,
+    /// Explicitly opted-in microphone peak-level response; never records audio.
+    pub audio_response: bool,
     /// What falls: the kind picked last, or two mixed.
     pub picked: Picked,
     /// Drawn at the display's highest rate all the time, instead of only while something is pushed around.
@@ -121,6 +123,7 @@ impl Settings {
             installed_at,
             halloween: Choice { on: read(w!("halloweenOn")).is_some_and(|v| v != 0), skipped: read(w!("halloweenSkipped")).unwrap_or(0) },
             new_year: Choice { on: read(w!("newYearOn")).is_some_and(|v| v != 0), skipped: read(w!("newYearSkipped")).unwrap_or(0) },
+            audio_response: read(w!("audioResponse")).is_some_and(|v| v != 0),
             max_performance: read(w!("performance")).is_some_and(|v| v == 1),
             opacity: read(w!("fallingOpacity")).map_or(100, |v| v.clamp(10, 100)),
             wind: Wind::new(read(w!("wind")).unwrap_or(0), read(w!("windDirection")).unwrap_or(Wind::CALM.direction)),
@@ -153,6 +156,7 @@ impl Settings {
         write(w!("halloweenSkipped"), self.halloween.skipped);
         write(w!("newYearOn"), self.new_year.on as u32);
         write(w!("newYearSkipped"), self.new_year.skipped);
+        write(w!("audioResponse"), self.audio_response as u32);
         write(w!("mode"), modes::number(self.picked.mode));
         write(w!("mixed"), self.picked.mixed as u32);
         write(w!("mix0"), modes::number(self.picked.mix[0]));
