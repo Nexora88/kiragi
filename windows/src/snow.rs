@@ -1,9 +1,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{
     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, CreateWaitableTimerExW, CreateWaitableTimerW, INFINITE, SetWaitableTimer, TIMER_ALL_ACCESS,
     WaitForMultipleObjects,
@@ -57,6 +59,8 @@ pub enum Command {
         wind: Wind,
         random: bool,
     },
+    /// Temporary wind intensity derived only from keydown event counts (0-25%).
+    TypingWind(u8),
     Ground(bool),
     Melt(bool),
     SnowOnWindows(bool),
@@ -70,6 +74,8 @@ pub enum Command {
     ShowInScreenshots(bool),
     /// The snow settles on a selection dragged across the desktop too.
     Selection(bool),
+    /// Scatter snow at ordinary left-click positions without intercepting the click.
+    MouseBreaking(bool),
     /// The snowball fight's room: open one, or copy its link again; join the one on the clipboard; leave it.
     FightInvite,
     FightJoin,
@@ -142,6 +148,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
             .or_else(|_| CreateWaitableTimerW(None, false, PCWSTR::null()))?
     };
     let wake = HANDLE(links.wake as _);
+    clicks::set_breaking(settings.mouse_breaking);
     let mut clock = Clock::new();
     let started = Clock::now();
     let mut performance = crate::metrics::Monitor::new();
@@ -154,6 +161,7 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // after a recovery fail too, so a failure that a new device doesn't cure isn't retried on every frame.
     let mut pause = 0;
     let mut active = true;
+    let mut typing_wind = 0u32;
     let mut system_active = true;
     let mut paused = false;
     let mut smart_pause_enabled = false;
@@ -167,6 +175,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     // lies kept for the next run.
     let mut pictures_at = 0;
     let mut picture_kept_at = 0;
+    let mut special_day_checked = Instant::now();
+    let mut last_special_day: Option<(u16, u8, u8)> = None;
     // The desktop's wallpaper layer the snow in the wallpapers goes into, found when it is first wanted.
     let mut picture_layer: Option<DesktopLayer> = None;
     // The snowball fight's room, while this player is in one.
@@ -187,6 +197,38 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
     let mut backdrop_again: Vec<i64> = Vec::new();
 
     loop {
+        if special_day_checked.elapsed() >= Duration::from_secs(60) {
+            special_day_checked = Instant::now();
+            let date = unsafe { GetLocalTime() };
+            let key = (date.wYear, date.wMonth as u8, date.wDay as u8);
+            let special = snowhush_core::smart::special_day(key.1, key.2);
+            if special != snowhush_core::smart::SpecialDay::None && last_special_day != Some(key) {
+                last_special_day = Some(key);
+                for screen in &mut screens {
+                    let bounds = screen.monitor.bounds;
+                    let width = (bounds.right - bounds.left).max(1) as f32;
+                    let height = (bounds.bottom - bounds.top).max(1) as f32;
+                    let (count, palette): (usize, &[[f32; 3]]) = match special {
+                        snowhush_core::smart::SpecialDay::April23Balloons => {
+                            (24, &[[0.94, 0.12, 0.2], [0.12, 0.45, 0.92], [1.0, 0.78, 0.12], [0.96, 0.96, 0.96]])
+                        }
+                        snowhush_core::smart::SpecialDay::May19RedWhite | snowhush_core::smart::SpecialDay::October29RedWhite => {
+                            (20, &[[0.92, 0.08, 0.16], [0.98, 0.98, 0.98]])
+                        }
+                        snowhush_core::smart::SpecialDay::None => (0, &[]),
+                    };
+                    let mut pieces = Vec::with_capacity(count);
+                    for index in 0..count {
+                        let x = width * (index as f32 + 1.0) / (count as f32 + 1.0);
+                        let y = height * 0.34 + (index % 4) as f32 * 12.0;
+                        let velocity = V2::new((index as f32 % 7.0 - 3.0) * 24.0, -70.0 - (index % 5) as f32 * 18.0);
+                        pieces.push(ScatterPiece { position: V2::new(x, y), velocity, color: palette[index % palette.len()] });
+                    }
+                    screen.simulation.scatter(&pieces);
+                    screen.wake(Clock::now());
+                }
+            }
+        }
         screens.iter().filter(|screen| screen.under_taskbar()).for_each(Screen::raise);
         while let Ok(command) = commands.try_recv() {
             match command {
@@ -206,7 +248,16 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 Command::Wind { wind, random } => {
                     settings.wind = wind;
                     settings.wind_random = random;
-                    let blowing = blowing(&settings);
+                    let blowing = blowing(&settings) + Wind::new(typing_wind, settings.wind.direction).vector();
+                    let now = Clock::now();
+                    screens.iter_mut().for_each(|screen| {
+                        screen.simulation.set_wind(blowing);
+                        screen.wake(now);
+                    });
+                }
+                Command::TypingWind(percent) => {
+                    typing_wind = u32::from(percent.min(25));
+                    let blowing = blowing(&settings) + Wind::new(typing_wind, settings.wind.direction).vector();
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_wind(blowing);
@@ -272,7 +323,8 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
                 Command::Weather(effect) => {
                     let modes = effect.and_then(|value| value.mode).map(|mode| vec![mode]).unwrap_or_else(|| settings.picked.modes());
-                    let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings));
+                    let wind = effect.map(|value| value.wind.vector()).unwrap_or_else(|| blowing(&settings))
+                        + Wind::new(typing_wind, settings.wind.direction).vector();
                     let now = Clock::now();
                     screens.iter_mut().for_each(|screen| {
                         screen.simulation.set_modes(&modes);
@@ -299,6 +351,10 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                     if !on {
                         tracker.drop_marquee();
                     }
+                }
+                Command::MouseBreaking(on) => {
+                    settings.mouse_breaking = on;
+                    clicks::set_breaking(on);
                 }
                 Command::Performance(max) => {
                     settings.max_performance = max;
@@ -654,6 +710,20 @@ fn run_loop(commands: &Receiver<Command>, links: &Links, mut settings: Settings)
                 }
             }
             clicks::follow(screens.iter().filter(|screen| screen.fighting()).map(|screen| screen.monitor.bounds).collect(), links.wake as isize);
+            for (x, y) in clicks::take_breaks() {
+                if let Some(index) = screens.iter().position(|screen| screen.contains(x as f32, y as f32)) {
+                    let screen = &mut screens[index];
+                    let mut pieces = Vec::with_capacity(12);
+                    for i in 0..12 {
+                        let angle = i as f32 * 0.5235988;
+                        let offset = V2::new(angle.cos() * 5.0, angle.sin() * 5.0);
+                        let velocity = V2::new(angle.cos() * (45.0 + (i % 3) as f32 * 18.0), -35.0 - (i % 4) as f32 * 12.0);
+                        pieces.push(ScatterPiece { position: screen.local(x as f32, y as f32) + offset, velocity, color: [0.82, 0.91, 1.0] });
+                    }
+                    screen.simulation.scatter(&pieces);
+                    screen.wake(Clock::now());
+                }
+            }
             // The first display the welcome window's snow reaches starts the snowfall on all of them.
             if released {
                 settings.welcomed = true;
