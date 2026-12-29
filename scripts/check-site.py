@@ -64,7 +64,7 @@ for section_id in ("tarayici-demo", "yaklasim", "ozellikler", "indir", "hakkinda
         fail(f"missing primary page section: {section_id}")
 if 'id="kiragi-demo-canvas"' not in html or 'data-mode="snow"' not in html or 'id="demo-intensity"' not in html or 'id="demo-wind"' not in html:
     fail("interactive browser preview controls are incomplete")
-if "masaüstü uygulamasının gerçek görüntüsü" not in html:
+if "masaüstü uygulamasının gerçek ekran görüntüsü" not in html:
     fail("browser preview must be clearly distinguished from real app screenshots")
 
 for forbidden in ("Trakya", "Edirne", "Meriç", "Selimiye", "Indiana"):
