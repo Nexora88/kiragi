@@ -832,6 +832,8 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
             Entry::Submenu { label: tr("opacity").to_string(), entries: opacities, shimmer: false },
         ]
     };
+    entries.insert(0, Entry::Header(tr("control.center").to_string()));
+    entries.insert(1, Entry::Separator);
     entries.push(Entry::item(ID_FOCUS, "Pomodoro başlat / durdur", false, true));
     entries.push(Entry::item(ID_BREAK_MODE, "Tek tıkla Mola modu", false, true));
     entries.push(Entry::item(ID_SMART_PAUSE, "Tam ekranda akıllı duraklatma", false, true));
@@ -863,6 +865,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::Separator,
         Entry::Submenu { label: tr("settings").to_string(), entries: options, shimmer: false },
         Entry::loved(ID_SPONSOR, tr("support")),
+        Entry::Header(tr("developer").to_string()),
         Entry::item(ID_QUIT, tr("quit"), false, true),
     ]);
     entries
