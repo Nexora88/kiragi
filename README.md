@@ -56,7 +56,7 @@ Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geli
 
 Windows sürümünde kurulum EXE, tek dosyalık uygulama EXE, taşınabilir ZIP ve MSIX paketleri GitHub Actions ile hazırlanır. SHA-256 doğrulama listesi sürüm varlıklarına eklenir. Resmî Kırağı derlemeleri ve sürümler yalnızca bu deponun GitHub Releases sayfasında yayımlanır:
 
-**[Kırağı v0.17.1'i indir](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.17.1)** — 29 Aralık 2026 tarihinde yayımlanan ilk Kırağı sürümü.
+**[Kırağı v0.18.0 sürümünü indir](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.18.0)** — 31 Aralık 2026 tarihinde yayımlanan en son Kırağı sürümü.
 
 Windows kurulum paketi, taşınabilir ZIP ve MSIX dosyası sürüm sayfasında bulunur. İndirmeden önce sürüm varlıklarındaki `SHA256SUMS.txt` dosyasıyla dosya bütünlüğünü doğrulayın. Eski Snowhush paketlerini Kırağı'nın resmî sürümü gibi sunmuyoruz.
 
