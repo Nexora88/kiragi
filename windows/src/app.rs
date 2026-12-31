@@ -832,15 +832,18 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
             Entry::Submenu { label: tr("opacity").to_string(), entries: opacities, shimmer: false },
         ]
     };
+    // Keep the most-used controls together at the top of the acrylic Kırağı panel.
     entries.insert(0, Entry::Header(tr("control.center").to_string()));
     entries.insert(1, Entry::Separator);
+    entries.insert(2, Entry::Header(tr("quick.controls").to_string()));
+    entries.insert(3, Entry::Submenu { label: tr("mode").to_string(), entries: modes, shimmer: false });
+    entries.extend(winds(settings, sliders));
+    entries.push(Entry::header(tr("behavior")));
     entries.push(Entry::item(ID_FOCUS, "Pomodoro başlat / durdur", false, true));
     entries.push(Entry::item(ID_BREAK_MODE, "Tek tıkla Mola modu", false, true));
     entries.push(Entry::item(ID_SMART_PAUSE, "Tam ekranda akıllı duraklatma", false, true));
     entries.push(Entry::Separator);
     entries.extend(accumulate(settings, !heaps.is_empty(), sliders));
-    entries.extend(winds(settings, sliders));
-    entries.push(Entry::Submenu { label: tr("mode").to_string(), entries: modes, shimmer: false });
     if settings.fights() {
         let (status, hosting, inside) = crate::fight::shown();
         let mut fighting = Vec::new();

@@ -112,3 +112,5 @@
 /* Kırağı control center and developer credit. */
 "control.center" = "Kırağı コントロールセンター";
 "developer" = "開発者: Ahmet Eymen Bakraç";
+
+"quick.controls" = "クイック操作";

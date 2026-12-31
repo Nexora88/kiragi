@@ -66,6 +66,8 @@ checks = {
     "README documents the fork license": 'PolyForm Noncommercial License 1.0.0' in readme,
     "README describes the source as openly published": "Kaynak kodu açık" in readme,
     "Tray menu identifies the Kırağı control center": 'Entry::Header(tr("control.center").to_string())' in app and '"control.center" = "Kırağı Kontrol Merkezi"' in tr,
+    "Acrylic panel groups the most-used controls first": 'Entry::Header(tr("quick.controls").to_string())' in app and 'entries.insert(3, Entry::Submenu { label: tr("mode")' in app,
+    "Quick controls are translated in every supported language": "quick.controls" in keys(en) and "quick.controls" in keys(tr),
     "Tray menu credits the developer": 'Entry::Header(tr("developer").to_string())' in app and '"developer" = "Geliştiren: Ahmet Eymen Bakraç"' in tr,
     "Installed-app publisher identifies the developer": 'w!("Publisher"), "Ahmet Eymen Bakraç"' in install,
     "Installer launches Kırağı immediately after installation": "install::launch(&exe);" in setup,

@@ -112,3 +112,5 @@
 /* Kırağı control center and developer credit. */
 "control.center" = "Центр управления Kırağı";
 "developer" = "Разработчик: Ahmet Eymen Bakraç";
+
+"quick.controls" = "Быстрое управление";

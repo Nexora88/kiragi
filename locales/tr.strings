@@ -108,3 +108,5 @@
 /* Kırağı kontrol merkezi ve geliştirici bilgisi. */
 "control.center" = "Kırağı Kontrol Merkezi";
 "developer" = "Geliştiren: Ahmet Eymen Bakraç";
+
+"quick.controls" = "Hızlı kontroller";
