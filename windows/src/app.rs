@@ -119,7 +119,7 @@ const OPACITY_STEPS: u32 = 19;
 /// The system's menu can't hold a slider: its Opacity submenu offers these, in percent.
 const OPACITY_STOPS: [u32; 5] = [100, 80, 60, 40, 20];
 
-const PROJECT_PAGE: &str = "https://github.com/Nexora88/kis-ruhu";
+const PROJECT_PAGE: &str = "https://github.com/Nexora88/kiragi";
 const TIMER_WELCOME: usize = 1;
 const TIMER_UPDATES: usize = 2;
 const TIMER_HALLOWEEN: usize = 3;
