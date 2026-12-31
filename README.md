@@ -41,15 +41,22 @@ Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün �
 
 ## Web sitesi ve paylaşım
 
-Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geliştirme planının ayrımı, GitHub Releases bağlantısı ve gizlilik açıklamasını içerir. Tarayıcıda çalışan sahte bir uygulama demosu veya gerçek uygulama ekran görüntüsü olduğu iddia edilen temsili görsel kullanılmaz. Gerçek ekran görüntüleri yalnızca çalışan masaüstü uygulamasından alındıktan sonra yayımlanacaktır.
+Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geliştirme planının ayrımı, GitHub Releases bağlantısı ve gizlilik açıklamasını içerir. README'deki logo marka görselidir; uygulama içi ekran görüntüsü olarak sunulmaz. Gerçek masaüstü kaydı, çalışan uygulamadan alınana kadar temsili bir kayıtla değiştirilmez.
 
 ## İndirme
 
 Windows sürümünde kurulum EXE, tek dosyalık uygulama EXE, taşınabilir ZIP ve MSIX paketleri GitHub Actions ile hazırlanır. SHA-256 doğrulama listesi sürüm varlıklarına eklenir. Resmî Kırağı derlemeleri ve sürümler yalnızca bu deponun GitHub Releases sayfasında yayımlanır:
 
-**[Kırağı sürümlerini görüntüle](https://github.com/Nexora88/kis-ruhu/releases)**
+**[Kırağı v0.17.1'i indir](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.17.1)** — 29 Aralık 2026 tarihinde yayımlanan ilk Kırağı sürümü.
 
-İlk Kırağı sürümü yayımlanana kadar bu sayfada indirilebilir paket bulunmayabilir. Eski Snowhush paketlerini Kırağı'nın resmî sürümü gibi sunmuyoruz.
+Windows kurulum paketi, taşınabilir ZIP ve MSIX dosyası sürüm sayfasında bulunur. İndirmeden önce sürüm varlıklarındaki `SHA256SUMS.txt` dosyasıyla dosya bütünlüğünü doğrulayın. Eski Snowhush paketlerini Kırağı'nın resmî sürümü gibi sunmuyoruz.
+
+### Windows SmartScreen hakkında
+
+Windows, yeni veya yaygın indirilmemiş bir geliştirici tarafından imzalanmamış uygulamada “Windows bilgisayarınızı korudu” uyarısı gösterebilir. Bu uyarı tek başına dosyanın zararlı olduğunu göstermez; ancak devam etmeden önce yalnızca bu depodaki [v0.17.1 resmî sürümünü](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.17.1) indirdiğinizi ve SHA-256 değerinin sürümde yayımlanan listeyle eşleştiğini doğrulayın. Doğrulama tamam ve kaynağa güveniyorsanız **Ek bilgi → Yine de çalıştır** seçeneğini kullanabilirsiniz. Emin değilseniz çalıştırmayın.
+
+- [Windows kurulum EXE'si için VirusTotal hash araması](https://www.virustotal.com/gui/file/6fd8d3eb43a8168f244d5de46d698ede185589a09d81a4ff00a9e2c8aed00b25) (bu bağlantı bir tarama sonucu garantisi değildir).
+- [SHA-256 doğrulama dosyası](https://github.com/Nexora88/kis-ruhu/releases/download/v0.17.1/SHA256SUMS.txt).
 
 ## Platformlar
 
