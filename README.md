@@ -39,9 +39,18 @@ Platformlar arasında özellik ve davranış farklılıkları olabilir. Her öze
 
 Ayrıntılar: [Ürün tanımı ve geliştirme ilkeleri](PRODUCT.md) · [Ürün özellikleri](docs/KIRAGI-PRODUCT-FEATURES.md).
 
+## Gerçek uygulama demosu
+
+![Kırağı 0.17.1 çalışan Windows masaüstünde kar yağışı](docs/media/kiragi-real-desktop.png)
+
+- [10 saniyelik MP4 demosunu izle](docs/media/kiragi-real-demo.mp4)
+- [Animasyonlu GIF demosunu görüntüle](docs/media/kiragi-real-demo.gif)
+
+Kayıt: Windows 11, 1366×768 masaüstü, Kırağı 0.17.1. Ekran yakalama sırasında efektlerin görünmesi için uygulamanın ekran görüntülerinde gösterim ayarı geçici olarak açılmış, kayıt sonrasında önceki tercihe döndürülmüştür.
+
 ## Web sitesi ve paylaşım
 
-Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geliştirme planının ayrımı, GitHub Releases bağlantısı ve gizlilik açıklamasını içerir. README'deki logo marka görselidir; uygulama içi ekran görüntüsü olarak sunulmaz. Gerçek masaüstü kaydı, çalışan uygulamadan alınana kadar temsili bir kayıtla değiştirilmez.
+Web sitesi `site/` dizinindedir. Ürün tanıtımı, mevcut özellikler ile geliştirme planının ayrımı, GitHub Releases bağlantısı ve gizlilik açıklamasını içerir. README'deki logo marka görselidir. Aşağıdaki ekran görüntüsü ve 10 saniyelik GIF/MP4, Windows üzerinde çalışan Kırağı 0.17.1 uygulamasından doğrudan masaüstü yakalama ile alınmıştır; temsili görsel değildir.
 
 ## İndirme
 
