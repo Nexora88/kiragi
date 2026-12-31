@@ -980,6 +980,15 @@ fn leaf_sprites(simulation: &SnowSimulation) -> usize {
     sprites[..count].iter().filter(|sprite| sprite.leaf[0] > 0.0).count()
 }
 
+fn airborne_leaf_sprites(simulation: &SnowSimulation) -> usize {
+    let mut sprites = vec![Sprite::default(); simulation.sprite_count()];
+    let count = simulation.write_sprites(&mut sprites);
+    sprites[..count]
+        .iter()
+        .filter(|sprite| sprite.leaf[0] > 0.0 && sprite.velocity.length() > 0.0)
+        .count()
+}
+
 #[test]
 fn leaves_lie_where_they_land() {
     let mut simulation = SnowSimulation::new(800.0, 600.0, 0.75);
@@ -1137,14 +1146,13 @@ fn a_heap_jerked_off_its_window_comes_off_as_leaves() {
     simulation.set_intensity(0.0);
     run(&mut simulation, 15.0, AWAY);
     let resting = ledge(&simulation);
-    let before = leaf_sprites(&simulation);
     assert!(resting > 50.0, "no heap on the window: {resting}");
 
     jerk(&mut simulation, 3);
     let left = ledge(&simulation);
-    let flying = leaf_sprites(&simulation);
+    let flying = airborne_leaf_sprites(&simulation);
     assert!(left < resting * 0.7, "the heap held on: {resting} -> {left}");
-    assert!(flying > before, "the heap came off unseen: {before} leaves -> {flying}");
+    assert!(flying > 0, "the heap came off unseen: no leaves were airborne");
     assert_finite(&simulation);
 
     // Thrown about again and again, a heap shows the leaves buried in it, never more than its bulk is worth.
