@@ -2,6 +2,7 @@
 
 <h1 align="center">Kırağı</h1>
 <p align="center"><strong>Masaüstünüzde yaşayan mevsimler.</strong></p>
+<p align="center"><sub>2027 · Yeni yılda da masaüstünüzde yaşayan mevsimler.</sub></p>
 <p align="center">Kar, yağmur, sonbahar yaprakları ve ilkbahar çiçekleri. Sakin, etkileşimli ve sistem kaynaklarına saygılı bir masaüstü atmosferi.</p>
 
 ---
