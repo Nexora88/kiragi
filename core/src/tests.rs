@@ -983,10 +983,7 @@ fn leaf_sprites(simulation: &SnowSimulation) -> usize {
 fn airborne_leaf_sprites(simulation: &SnowSimulation) -> usize {
     let mut sprites = vec![Sprite::default(); simulation.sprite_count()];
     let count = simulation.write_sprites(&mut sprites);
-    sprites[..count]
-        .iter()
-        .filter(|sprite| sprite.leaf[0] > 0.0 && sprite.velocity.length() > 0.0)
-        .count()
+    sprites[..count].iter().filter(|sprite| sprite.leaf[0] > 0.0 && sprite.velocity.length() > 0.0).count()
 }
 
 #[test]
