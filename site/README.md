@@ -16,7 +16,7 @@ Her GitHub sürümünde `site/index.html` içindeki GitHub Releases bağlantıla
 - `Kiragi-Windows-x64-Portable.zip`
 - `Kiragi-Windows-x64.msix`
 
-Web sayfası indirme bağlantılarını `releases/latest/download/` üzerinden verir. Henüz ilk sürüm yayımlanmadıysa doğrudan dosya bağlantıları henüz çalışmayabilir.
+Web sayfasındaki indirme düğmeleri doğrudan [Kırağı v0.17.1 sürüm sayfasına](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.17.1) gider. Windows paketleri, SHA-256 doğrulama dosyası ve sürüm notları bu sayfada yayımlanır. SmartScreen açıklaması ve kurulum EXE'si için VirusTotal hash araması ana sayfada bulunur; hash araması, önceden tarama yapılmış olduğu anlamına gelmez.
 
 ## Ürün doğruluğu
 
