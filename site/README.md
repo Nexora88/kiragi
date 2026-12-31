@@ -1,5 +1,7 @@
 # Kırağı web sayfası
 
+Son içerik güncellemesi: **1 Ocak 2027**.
+
 Bu dizin Vercel üzerinde yayımlanacak statik tanıtım ve indirme sayfasıdır. Vercel projesinde Framework `Other`, Root Directory `site`, Build Command ve Output Directory boş bırakılmalıdır.
 
 ## Vercel
