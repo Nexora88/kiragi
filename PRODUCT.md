@@ -49,7 +49,7 @@ Geçişler varsayılan olarak isteğe bağlı olacak; otomatik, elle seçilen ve
 Fizik motoruna ve pencere yakalama/izleme sistemine gelişigüzel dokunulmaz. Bu bölümler ancak ayrı teknik gerekçe, ölçüm ve regresyon test planıyla ele alınır.
 
 ## Dağıtım adresi
-Kırağı için özel alan adı henüz tanımlı değildir. İndirmeler ve duyurular bu deponun [GitHub Releases](https://github.com/Nexora88/kis-ruhu/releases) sayfasından yayımlanır. Proje web sayfası depo içindeki `site/` dizininde tutulur; özel alan adı tanımlanana kadar sabit bir üçüncü taraf alan adına bağlanmaz.
+Kırağı için özel alan adı henüz tanımlı değildir. İndirmeler ve duyurular bu deponun [GitHub Releases](https://github.com/Nexora88/kiragi/releases) sayfasından yayımlanır. Proje web sayfası depo içindeki `site/` dizininde tutulur; özel alan adı tanımlanana kadar sabit bir üçüncü taraf alan adına bağlanmaz.
 
 ## Lisans
 Yukarı akış lisansı [PolyForm Noncommercial 1.0.0](LICENSE) olarak korunur. Ticari kullanım/dağıtım için hak sahibinden ayrı izin gerekir. Zorunlu telif bildirimi: Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush).
