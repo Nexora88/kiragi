@@ -62,10 +62,10 @@ Windows kurulum paketi, taşınabilir ZIP ve MSIX dosyası sürüm sayfasında b
 
 ### Windows SmartScreen hakkında
 
-Windows, yeni veya yaygın indirilmemiş bir geliştirici tarafından imzalanmamış uygulamada “Windows bilgisayarınızı korudu” uyarısı gösterebilir. Bu uyarı tek başına dosyanın zararlı olduğunu göstermez; ancak devam etmeden önce yalnızca bu depodaki [v0.17.1 resmî sürümünü](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.17.1) indirdiğinizi ve SHA-256 değerinin sürümde yayımlanan listeyle eşleştiğini doğrulayın. Doğrulama tamam ve kaynağa güveniyorsanız **Ek bilgi → Yine de çalıştır** seçeneğini kullanabilirsiniz. Emin değilseniz çalıştırmayın.
+Windows, yeni veya yaygın indirilmemiş bir geliştirici tarafından imzalanmamış uygulamada “Windows bilgisayarınızı korudu” uyarısı gösterebilir. Bu uyarı tek başına dosyanın zararlı olduğunu göstermez; ancak devam etmeden önce yalnızca bu depodaki [v0.18.0 resmî sürümünü](https://github.com/Nexora88/kis-ruhu/releases/tag/v0.18.0) indirdiğinizi ve SHA-256 değerinin sürümde yayımlanan listeyle eşleştiğini doğrulayın. Doğrulama tamam ve kaynağa güveniyorsanız **Ek bilgi → Yine de çalıştır** seçeneğini kullanabilirsiniz. Emin değilseniz çalıştırmayın.
 
-- [Windows kurulum EXE'si için VirusTotal hash araması](https://www.virustotal.com/gui/file/6fd8d3eb43a8168f244d5de46d698ede185589a09d81a4ff00a9e2c8aed00b25) (bu bağlantı bir tarama sonucu garantisi değildir).
-- [SHA-256 doğrulama dosyası](https://github.com/Nexora88/kis-ruhu/releases/download/v0.17.1/SHA256SUMS.txt).
+- [Windows kurulum EXE'si için VirusTotal hash araması](https://www.virustotal.com/gui/file/7dc159f01e78ee1bb238a4c50106037a136c0069e0ee89ba1f9aac9c1b94ddf0) (bu bağlantı bir tarama sonucu garantisi değildir).
+- [SHA-256 doğrulama dosyası](https://github.com/Nexora88/kis-ruhu/releases/latest/download/SHA256SUMS.txt).
 
 ## Platformlar
 
