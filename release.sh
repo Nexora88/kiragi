@@ -14,7 +14,7 @@ cd "$(dirname "$0")"
 
 version=${1:?usage: ./release.sh <version> [notes]}
 notes=${2:-"Kırağı $version"}
-repository=Nexora88/kis-ruhu
+repository=Nexora88/kiragi
 profile=${NOTARY_PROFILE:-snowhush}
 sparkle_version=2.10.0
 dmgbuild_version=1.6.7
