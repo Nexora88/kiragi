@@ -2,7 +2,7 @@
 
 Kırağı sürümleri bu deponun GitHub Releases sayfasında yayımlanır:
 
-https://github.com/Nexora88/kis-ruhu/releases
+https://github.com/Nexora88/kiragi/releases
 
 ## Paketler
 - Windows: kullanıcı başına kurulum paketi ve MSIX.
