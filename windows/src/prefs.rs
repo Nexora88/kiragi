@@ -58,7 +58,7 @@ pub struct Settings {
     pub live_weather: bool,
     pub halloween: Choice,
     pub new_year: Choice,
-    /// Explicitly opted-in microphone peak-level response; never records audio.
+    /// Explicitly opted-in system-output peak-level response; never records audio.
     pub audio_response: bool,
     /// What falls: the kind picked last, or two mixed.
     pub picked: Picked,

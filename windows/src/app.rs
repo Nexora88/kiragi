@@ -770,7 +770,7 @@ fn entries(settings: &Settings, login: bool, sliders: bool) -> Vec<Entry> {
         Entry::toggle(ID_TASKBAR, tr("taskbar"), settings.behind_taskbar, true),
         Entry::toggle(ID_LIVE_WEATHER, "Konuma göre canlı hava (Open-Meteo)", settings.live_weather, true),
         Entry::toggle(ID_SCREENSHOTS, tr("screenshots"), settings.show_in_screenshots, true),
-        Entry::toggle(ID_AUDIO_RESPONSE, "Mikrofon seviyesi tepkisi", settings.audio_response, true),
+        Entry::toggle(ID_AUDIO_RESPONSE, "Sistem sesine tepki", settings.audio_response, true),
         Entry::toggle(ID_MAX_PERFORMANCE, tr("performance"), settings.max_performance, true),
         Entry::toggle(ID_SMART_PROFILES, "Uygulama profilleri (VS Code / tarayıcı / oyun)", settings.smart_profiles, true),
         Entry::item(ID_PERF_LOG, tr("performance.report"), false, true),
@@ -1142,7 +1142,7 @@ fn choose(window: HWND, chosen: u32, login: bool) {
                     unsafe { let _ = KillTimer(Some(window), TIMER_AUDIO_RESPONSE); }
                     send(app, Command::AudioWind(0));
                 } else {
-                    let answer = unsafe { MessageBoxW(Some(window), w!("Kırağı mikrofonun yalnızca anlık ses seviyesini okuyacak. Ses kaydedilmeyecek, saklanmayacak veya gönderilmeyecek. Devam etmek istiyor musun?"), w!("Mikrofon izni"), MB_YESNO | MB_ICONWARNING) };
+                    let answer = unsafe { MessageBoxW(Some(window), w!("Kırağı yalnızca varsayılan hoparlör/kulaklık çıkışının anlık ses seviyesini okuyacak. Ses kaydedilmeyecek, saklanmayacak veya gönderilmeyecek. Devam etmek istiyor musun?"), w!("Sistem sesi izni"), MB_YESNO | MB_ICONWARNING) };
                     if answer == IDYES {
                         app.settings.audio_response = true;
                         audio_level::set_enabled(true);

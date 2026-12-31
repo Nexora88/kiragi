@@ -84,7 +84,7 @@ pub enum Command {
     Weather(Option<snowhush_core::weather::Effect>),
     /// Snowhush was opened with a link to a room: join it, leaving any other.
     FightLink(String),
-    /// Temporary wind contribution from instantaneous microphone peak level (0-15%).
+    /// Temporary wind contribution from instantaneous system-output peak level (0-15%).
     AudioWind(u8),
     /// Accumulate's Wallpaper, and Deep Interaction: the snow lying in the wallpaper's picture, and the flakes falling
     /// into its depth.
